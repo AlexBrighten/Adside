@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { CompanyAuditReport, EnrichedProspect, PlanMode } from '@/types/adside';
+import { AdsideContourOverlay } from './AdsideMark';
 import {
   formatDeltaK,
   formatMoneyK,
@@ -333,9 +334,10 @@ export function OverviewTab({
         </section>
 
         <section className="bento-dark span-4">
+          <AdsideContourOverlay opacity={0.11} />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
             <div>
-              <div style={{ fontSize: 12, opacity: 0.75 }}>Job Links Spot-Checked</div>
+              <div style={{ fontSize: 12, opacity: 0.78 }}>Job Links Spot-Checked</div>
               <div className="hero-num tabular" style={{ marginTop: 4, fontSize: 40 }}>
                 {pct}%
               </div>
@@ -375,19 +377,10 @@ export function OverviewTab({
             <button
               type="button"
               onClick={onGoToDrafts}
-              style={{
-                padding: '8px 16px',
-                borderRadius: 999,
-                border: 'none',
-                background: '#ffffff',
-                color: '#111318',
-                fontSize: 12,
-                fontWeight: 600,
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
+              className="adside-arrow-cta"
             >
-              Review Drafts
+              <span>Review Drafts</span>
+              <span className="adside-arrow-dot" aria-hidden="true">→</span>
             </button>
           </div>
         </section>

@@ -207,7 +207,10 @@ export function PricingSignalsTab({
           <div>
             <h2 className="card-title">Pricing &amp; Scope Sensitivity</h2>
             <div className="muted">
-              Managed Service is 10% of monthly ad spend with a $2,500/mo floor; AI Agency is $990/mo ($490/mo annual).
+              Managed Service is 10% of monthly ad spend ($2,500/mo min); AI Agency is $990/mo ($490/mo annual).{' '}
+              <a href="https://www.adside.ai/pricing" target="_blank" rel="noopener noreferrer">
+                Compare on adside.ai/pricing ↗
+              </a>
             </div>
           </div>
           <div
@@ -215,9 +218,11 @@ export function PricingSignalsTab({
             style={{
               padding: '6px 14px',
               borderRadius: 999,
-              background: 'var(--surface-2)',
-              border: '1px solid var(--border)',
+              background: 'var(--sky-bg)',
+              color: 'var(--sky-fg)',
+              border: '1px solid color-mix(in srgb, var(--sky-fg) 22%, transparent)',
               fontSize: 12,
+              fontWeight: 600,
             }}
           >
             ${monthlyFee.toLocaleString()}/mo · {formatMoneyK(annualFeeK)}/yr

@@ -28,6 +28,7 @@ import { DraftsTab } from './DraftsTab';
 import { PricingSignalsTab } from './PricingSignalsTab';
 import { AuditsTab } from './AuditsTab';
 import { ProspectDrawer } from './ProspectDrawer';
+import { AdsideBrandFooter } from './AdsideMark';
 
 interface AdsideDashboardProps {
   initialShortlist: ProspectRow[];
@@ -505,6 +506,8 @@ export function AdsideDashboard({
       ) : null}
 
       {toast ? <div className="toast">{toast}</div> : null}
+
+      <AdsideBrandFooter />
     </div>
   );
 }

@@ -5,6 +5,12 @@ import Link from 'next/link';
 import type { CompanyAuditReport, EnrichedProspect } from '@/types/adside';
 import { getAuditStatusInfo, normalizeDomainKey } from '@/lib/shortlist';
 import { safeSlug } from '@/lib/audit-agent/utils';
+import {
+  AdsideAgentTrace,
+  AdsideCreativeSampleCard,
+  AdsideExperimentsSection,
+  AdsideSetupBordeauxCard,
+} from './AdsideAuditBlocks';
 
 interface AuditsTabProps {
   audits: CompanyAuditReport[];
@@ -207,6 +213,8 @@ export function AuditsTab({
             </div>
           </div>
 
+          <AdsideAgentTrace report={cur} />
+
           <div style={{ fontSize: 14, lineHeight: 1.6 }}>{d.summary_verdict}</div>
 
           <div className="audit-2col">
@@ -319,54 +327,18 @@ export function AuditsTab({
             <h2 className="card-title">Sampled Live LinkedIn Creatives</h2>
             <div className="audit-2col">
               {samples.slice(0, 4).map((sp) => (
-                <div key={sp.ad_id} className="sub-box" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                    <span>
-                      <strong>{sp.advertiser}</strong> ·{' '}
-                      <span className="muted">{sp.ad_format}</span>
-                    </span>
-                    {sp.cta ? <span className="status-pill">{sp.cta}</span> : null}
-                  </div>
-                  {sp.headline ? <div style={{ fontWeight: 600, marginTop: 2 }}>{sp.headline}</div> : null}
-                  <div className="muted">
-                    &ldquo;{sp.body_excerpt}&rdquo; ·{' '}
-                    <a href={sp.detail_url} target="_blank" rel="noopener noreferrer">
-                      Ad Detail ↗
-                    </a>
-                  </div>
-                </div>
+                <AdsideCreativeSampleCard key={sp.ad_id} sample={sp} />
               ))}
             </div>
           </section>
         ) : null}
 
-        <section className="bento-card">
-          <h2 className="card-title">Recommended 14-Day Adside Experiments</h2>
-          <div className="audit-3col">
-            {(d.recommended_tests || []).map((t, idx) => (
-              <div key={`${t.channel}-${idx}`} className="sub-box" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span className="scope-badge" style={{ width: 'fit-content' }}>
-                  {idx + 1}. {t.channel}
-                </span>
-                <div style={{ fontWeight: 600 }}>{t.hook}</div>
-                <div className="muted">{t.angle}</div>
-              </div>
-            ))}
-          </div>
-        </section>
+        <AdsideExperimentsSection tests={d.recommended_tests || []} />
 
-        <section className="bento-dark">
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-            <div style={{ flex: 1, minWidth: 220 }}>
-              <div style={{ fontSize: 12, opacity: 0.75 }}>Suggested Adside Setup</div>
-              <div style={{ fontSize: 18, fontWeight: 700, marginTop: 2 }}>{d.adside_plan}</div>
-              <div style={{ fontSize: 13, opacity: 0.85, marginTop: 4 }}>{d.adside_rationale}</div>
-            </div>
-            <div style={{ fontSize: 12, opacity: 0.78 }}>
-              AI Agency: $990/mo ($490 annual) · Managed: 10% spend ($2.5K/mo min)
-            </div>
-          </div>
-        </section>
+        <AdsideSetupBordeauxCard
+          plan={d.adside_plan}
+          rationale={d.adside_rationale}
+        />
       </section>
     </main>
   );

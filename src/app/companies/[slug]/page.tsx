@@ -6,6 +6,13 @@ import { findCompanyDossier } from '@/lib/audits-store';
 import { getAuditStatusInfo } from '@/lib/shortlist';
 import { CompanyActionsBar } from '@/components/CompanyActionsBar';
 import { CopyTextButton } from '@/components/CopyTextButton';
+import {
+  AdsideAgentTrace,
+  AdsideCreativeSampleCard,
+  AdsideExperimentsSection,
+  AdsideSetupBordeauxCard,
+} from '@/components/AdsideAuditBlocks';
+import { AdsideBrandFooter } from '@/components/AdsideMark';
 
 function formatKv(map: Record<string, number> | undefined): string {
   const entries = Object.entries(map || {});
@@ -348,6 +355,8 @@ async function CompanyDossierContent({
             <span className="status-pill">{d.generated_by}</span>
           </div>
 
+          {a ? <AdsideAgentTrace report={a} /> : null}
+
           <p style={{ margin: 0, lineHeight: 1.6 }}>{d.summary_verdict}</p>
 
           <div className="audit-2col">
@@ -381,24 +390,11 @@ async function CompanyDossierContent({
           ) : null}
 
           {d.recommended_tests?.length ? (
-            <div>
-              <h3 className="card-title" style={{ marginBottom: 10 }}>
-                Recommended 14-Day Adside Experiments
-              </h3>
-              <div className="audit-3col">
-                {d.recommended_tests.map((t, idx) => (
-                  <div key={`${t.channel}-${idx}`} className="sub-box">
-                    <span className="scope-badge">
-                      {idx + 1}. {t.channel}
-                    </span>
-                    <div style={{ fontWeight: 600, marginTop: 8 }}>{t.hook}</div>
-                    <div className="muted" style={{ marginTop: 4 }}>
-                      {t.angle}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <AdsideExperimentsSection
+              tests={d.recommended_tests}
+              headingLevel="h3"
+              embedded
+            />
           ) : null}
         </section>
       ) : null}
@@ -548,32 +544,7 @@ async function CompanyDossierContent({
           </h2>
           <div className="audit-2col">
             {samples.map((sp) => (
-              <div key={sp.ad_id} className="sub-box" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 8,
-                  }}
-                >
-                  <span>
-                    <strong>{sp.advertiser}</strong> ·{' '}
-                    <span className="muted">
-                      {sp.ad_format} (#{sp.ad_id})
-                    </span>
-                  </span>
-                  {sp.cta ? <span className="status-pill">{sp.cta}</span> : null}
-                </div>
-                <div style={{ fontWeight: 600, marginTop: 2 }}>{sp.headline || 'Sponsored Update'}</div>
-                <div className="muted">
-                  &ldquo;{sp.body_excerpt}&rdquo; ·{' '}
-                  <a href={sp.detail_url} target="_blank" rel="noopener noreferrer">
-                    Ad Detail ↗
-                  </a>
-                </div>
-              </div>
+              <AdsideCreativeSampleCard key={sp.ad_id} sample={sp} showAdId />
             ))}
           </div>
         </section>
@@ -646,26 +617,14 @@ async function CompanyDossierContent({
 
       {/* Recommended Adside Workflow */}
       {d ? (
-        <section
-          className="bento-dark"
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 14,
-          }}
-        >
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <div style={{ fontSize: 12, opacity: 0.75 }}>Suggested Adside Workflow</div>
-            <div style={{ fontSize: 17, fontWeight: 700, marginTop: 2 }}>{d.adside_plan}</div>
-            <div style={{ fontSize: 13, opacity: 0.85, marginTop: 4 }}>{d.adside_rationale}</div>
-          </div>
-          <div style={{ fontSize: 12, opacity: 0.75 }}>
-            AI Agency: $990/mo ($490 annual) · Managed: 10% spend ($2.5K/mo min)
-          </div>
-        </section>
+        <AdsideSetupBordeauxCard
+          label="Suggested Adside Workflow"
+          plan={d.adside_plan}
+          rationale={d.adside_rationale}
+        />
       ) : null}
+
+      <AdsideBrandFooter />
     </div>
   );
 }

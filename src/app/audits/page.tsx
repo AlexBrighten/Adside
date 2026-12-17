@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import type { Metadata } from 'next';
 import { readAuditCatalog } from '@/lib/audits-store';
 import { safeSlug } from '@/lib/audit-agent/utils';
+import { AdsideBrandFooter, AdsideContourOverlay, AdsideSquircle } from '@/components/AdsideMark';
 
 export const metadata: Metadata = {
   title: 'Adside Portfolio Ad Audits',
@@ -33,8 +34,24 @@ async function AuditHubContent() {
         <span className="muted tabular">{reports.length} audits available</span>
       </div>
 
-      <header className="bento-dark" style={{ borderRadius: 22, padding: '24px 26px', gap: 6 }}>
-        <div style={{ fontSize: 12, opacity: 0.75 }}>Adside Dogfooding Agent · Batch Ventures Portfolio Showcase</div>
+      <header className="bento-dark" style={{ borderRadius: 22, padding: '24px 26px', gap: 8 }}>
+        <AdsideContourOverlay opacity={0.11} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <AdsideSquircle size={30} />
+            <span style={{ fontSize: 12, opacity: 0.82 }}>
+              Adside Dogfooding Agent · Batch Ventures Portfolio Showcase
+            </span>
+          </div>
+          <a
+            href="https://www.adside.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="adside-site-pill"
+          >
+            adside.ai ↗
+          </a>
+        </div>
         <h1 style={{ margin: '4px 0', fontSize: 24, fontWeight: 700 }}>
           {reports.length} Live YC Portfolio Audits (Next.js Server Agent)
         </h1>
@@ -105,6 +122,8 @@ async function AuditHubContent() {
           </article>
         );
       })}
+
+      <AdsideBrandFooter />
     </div>
   );
 }

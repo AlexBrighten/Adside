@@ -137,7 +137,10 @@ export function renderHtmlAudit(
     .map(
       (t, idx) => `
         <div class="card-sub">
-          <div class="pill">${idx + 1}. ${escapeHtml(t.channel)}</div>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <span class="pill">${String(idx + 1).padStart(2, '0')}</span>
+            <strong style="font-size:12px;">${escapeHtml(t.channel)}</strong>
+          </div>
           <div style="font-weight:600;margin-top:8px;">${escapeHtml(t.hook)}</div>
           <div class="muted" style="margin-top:4px;">${escapeHtml(t.angle)}</div>
         </div>
@@ -157,9 +160,9 @@ export function renderHtmlAudit(
   <title>Adside 1-Page Audit — ${escapeHtml(report.company_name)}</title>
   <style>
     :root {
-      --bg: #f3f4f6; --surface: #ffffff; --surface-2: #f8f9fb; --border: #e5e7eb;
-      --text: #111318; --muted: #6b7280; --primary: #4f46e5;
-      --ok: #059669; --warn: #d97706;
+      --bg: #f6f7f9; --surface: #ffffff; --surface-2: #fafafa; --border: #e6e7eb;
+      --text: #0c0c0c; --muted: #65676b; --primary: #0144f5; --sky: #a8e1f8;
+      --ok: #14b562; --warn: #d97706;
     }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 24px 16px 40px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif; font-size: 14px; line-height: 1.5; }
@@ -184,9 +187,9 @@ export function renderHtmlAudit(
     .badge-ok { color: var(--ok); border-color: var(--ok); background: rgba(5,150,105,0.06); }
     .badge-warn { color: var(--warn); border-color: var(--warn); background: rgba(217,119,6,0.06); }
     .badge-muted { color: var(--muted); background: var(--surface); }
-    .pill { display: inline-flex; width: fit-content; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface); border: 1px solid var(--border); }
+    .pill { display: inline-flex; width: fit-content; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; background: var(--sky); color: var(--primary); border: 1px solid rgba(1,68,245,0.2); }
     .pill-btn { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
-    .dark-cta { background: #111318; color: #ffffff; border-radius: 20px; padding: 18px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .dark-cta { background: #390507; color: #ffd5f3; border: 1px solid #59161d; border-radius: 20px; padding: 20px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
     @media (max-width: 760px) { .grid-3, .grid-2, .creative-grid { grid-template-columns: 1fr; } }
     @media print { body { background: #fff; padding: 0; } .pill-btn { display: none; } }
   </style>
@@ -242,11 +245,11 @@ export function renderHtmlAudit(
 
     <section class="dark-cta">
       <div style="flex:1;min-width:220px;">
-        <div style="font-size:12px;opacity:0.75;">Suggested Adside Workflow</div>
-        <div style="font-size:17px;font-weight:700;margin-top:2px;">${escapeHtml(d.adside_plan)}</div>
-        <div style="font-size:13px;opacity:0.85;margin-top:4px;">${escapeHtml(d.adside_rationale)}</div>
+        <div style="font-size:12px;color:#ffd5f3;font-weight:600;">Suggested Adside Workflow · Self-Driving Ads</div>
+        <div style="font-size:17px;font-weight:700;color:#ffffff;margin-top:3px;">${escapeHtml(d.adside_plan)}</div>
+        <div style="font-size:13px;color:rgba(255,213,243,0.88);margin-top:4px;">${escapeHtml(d.adside_rationale)}</div>
       </div>
-      <div style="font-size:12px;opacity:0.75;">AI Agency: $990/mo ($490 annual) · Managed: 10% spend ($2.5K/mo min)</div>
+      <div style="font-size:12px;color:rgba(255,213,243,0.82);">AI Agency: $990/mo ($490 annual) · Managed: 10% spend ($2.5K/mo min)</div>
     </section>
   </div>
 </body>
@@ -290,19 +293,19 @@ export function renderPortfolioShowcase(reports: CompanyAuditReport[]): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Robin Choy / Batch Ventures — Live Portfolio Ad Audits</title>
   <style>
-    :root { --bg: #f3f4f6; --surface: #ffffff; --surface-2: #f8f9fb; --border: #e5e7eb; --text: #111318; --muted: #6b7280; --primary: #4f46e5; }
+    :root { --bg: #f6f7f9; --surface: #ffffff; --surface-2: #fafafa; --border: #e6e7eb; --text: #0c0c0c; --muted: #65676b; --primary: #0144f5; --sky: #a8e1f8; }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 28px 16px 48px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif; font-size: 14px; line-height: 1.5; }
     .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .hero { background: #111318; color: #fff; border-radius: 22px; padding: 24px 26px; }
+    .hero { background: #0c0c0c; color: #fff; border-radius: 22px; padding: 24px 26px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
     .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
     .muted { color: var(--muted); font-size: 12px; }
     .tabular { font-variant-numeric: tabular-nums; font-size: 18px; }
-    .pill { display: inline-flex; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--surface-2); border: 1px solid var(--border); }
-    .btn { display: inline-flex; padding: 8px 14px; border-radius: 999px; background: var(--text); color: #fff; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+    .pill { display: inline-flex; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--sky); color: var(--primary); border: 1px solid rgba(1,68,245,0.2); }
+    .btn { display: inline-flex; padding: 8px 14px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
     @media (max-width: 720px) { .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>

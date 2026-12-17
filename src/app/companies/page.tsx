@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import type { Metadata } from 'next';
 import { readCompanyCatalog } from '@/lib/audits-store';
+import { AdsideBrandFooter, AdsideContourOverlay, AdsideSquircle } from '@/components/AdsideMark';
 
 export const metadata: Metadata = {
   title: 'Company Intelligence Dossiers — Adside',
@@ -46,9 +47,23 @@ async function CompaniesDirectoryContent() {
         <span className="muted tabular">{dossiers.length} company pages</span>
       </div>
 
-      <header className="bento-dark" style={{ borderRadius: 22, padding: '24px 26px', gap: 6 }}>
-        <div style={{ fontSize: 12, opacity: 0.75 }}>
-          Adside Intelligence · Shareable &amp; Exportable Company Dossiers
+      <header className="bento-dark" style={{ borderRadius: 22, padding: '24px 26px', gap: 8 }}>
+        <AdsideContourOverlay opacity={0.11} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <AdsideSquircle size={30} />
+            <span style={{ fontSize: 12, opacity: 0.82 }}>
+              Adside Intelligence · Shareable &amp; Exportable Company Dossiers
+            </span>
+          </div>
+          <a
+            href="https://www.adside.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="adside-site-pill"
+          >
+            adside.ai ↗
+          </a>
         </div>
         <h1 style={{ margin: '4px 0', fontSize: 24, fontWeight: 700 }}>
           {dossiers.length} Individual Company Pages
@@ -115,6 +130,8 @@ async function CompaniesDirectoryContent() {
           );
         })}
       </section>
+
+      <AdsideBrandFooter />
     </div>
   );
 }
