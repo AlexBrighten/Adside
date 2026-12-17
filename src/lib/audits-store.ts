@@ -35,7 +35,7 @@ export async function readAuditCatalog(): Promise<CompanyAuditReport[]> {
   } catch {
     // Fall back to bundled data when file is absent or unreadable
   }
-  return bundledAudits as CompanyAuditReport[];
+  return bundledAudits as unknown as CompanyAuditReport[];
 }
 
 export async function findAuditBySlugOrDomain(
