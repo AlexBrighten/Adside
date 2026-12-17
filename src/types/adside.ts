@@ -193,3 +193,16 @@ export interface PortfolioVerifiedSnapshot {
   source: string;
   domains: Record<string, VerifiedDomainMeta>;
 }
+
+export interface CompanyDossier {
+  companyName: string;
+  domain: string;
+  slug: string;
+  prospect: EnrichedProspect | null;
+  audit: CompanyAuditReport | null;
+  verified: VerifiedDomainMeta | null;
+  snapshotMeta: {
+    snapshot_date: string;
+    source: string;
+  } | null;
+}

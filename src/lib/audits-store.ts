@@ -2,9 +2,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type {
   CompanyAuditReport,
+  CompanyDossier,
   PortfolioVerifiedSnapshot,
   ProspectRow,
+  VerifiedDomainMeta,
 } from '@/types/adside';
+import { enrichRow } from './shortlist';
 import { normalizeDomainKey, safeSlug } from './audit-agent/utils';
 import bundledAudits from '../../data/portfolio_audit_results.json';
 import bundledSnapshot from '../../data/portfolio_verified_signals.json';
@@ -111,4 +114,85 @@ export async function mergeAuditCatalog(
   }
 
   return { merged, persistedToDisk };
+}
+
+export async function readCompanyCatalog(): Promise<CompanyDossier[]> {
+  const [shortlist, audits, snapshot] = await Promise.all([
+    readShortlistData(),
+    readAuditCatalog(),
+    readVerifiedSnapshot(),
+  ]);
+
+  const auditByDomain = new Map<string, CompanyAuditReport>();
+  for (const audit of audits) {
+    if (audit?.domain) {
+      auditByDomain.set(normalizeDomainKey(audit.domain), audit);
+    }
+  }
+
+  const verifiedByDomain = new Map<string, VerifiedDomainMeta>();
+  if (snapshot?.domains) {
+    for (const [dom, meta] of Object.entries(snapshot.domains)) {
+      verifiedByDomain.set(normalizeDomainKey(dom), meta);
+    }
+  }
+
+  const snapshotMeta = snapshot
+    ? { snapshot_date: snapshot.snapshot_date, source: snapshot.source }
+    : null;
+
+  const dossiers: CompanyDossier[] = [];
+  const seenDomains = new Set<string>();
+
+  shortlist.forEach((row, idx) => {
+    const enriched = enrichRow(row, idx);
+    const key = normalizeDomainKey(enriched.domain);
+    if (key) seenDomains.add(key);
+    const audit = key ? auditByDomain.get(key) || null : null;
+    const verified = key ? verifiedByDomain.get(key) || null : null;
+    dossiers.push({
+      companyName: enriched.company_name,
+      domain: enriched.domain,
+      slug: safeSlug(enriched.company_name),
+      prospect: enriched,
+      audit,
+      verified,
+      snapshotMeta,
+    });
+  });
+
+  for (const audit of audits) {
+    const key = normalizeDomainKey(audit.domain);
+    if (!key || seenDomains.has(key)) continue;
+    seenDomains.add(key);
+    dossiers.push({
+      companyName: audit.company_name,
+      domain: audit.domain,
+      slug: safeSlug(audit.company_name),
+      prospect: null,
+      audit,
+      verified: verifiedByDomain.get(key) || null,
+      snapshotMeta,
+    });
+  }
+
+  return dossiers;
+}
+
+export async function findCompanyDossier(
+  slugOrDomain: string
+): Promise<CompanyDossier | null> {
+  const dossiers = await readCompanyCatalog();
+  const rawTarget = slugOrDomain.trim().toLowerCase();
+  const slugTarget = safeSlug(rawTarget);
+  const domainTarget = normalizeDomainKey(rawTarget);
+
+  return (
+    dossiers.find(
+      (d) =>
+        d.slug === rawTarget ||
+        d.slug === slugTarget ||
+        normalizeDomainKey(d.domain) === domainTarget
+    ) || null
+  );
 }

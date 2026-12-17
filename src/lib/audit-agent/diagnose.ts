@@ -270,36 +270,73 @@ export async function diagnoseCompany(params: {
     rationale =
       "Matches Didit's existing LinkedIn/Google scale with rapid static/video creative refresh across Meta, LinkedIn, and Google.";
   } else if ((gCount || 0) > 0 && (liCount || 0) > 0 && mCount === 0) {
-    // Pattern 3: Active Google + LinkedIn funnel, missing Meta retargeting (e.g., Mastra)
-    archetype = 'Strong B2D Funnel Missing Meta Retargeting Loop';
-    summary =
-      `${companyName} runs coordinated Google Search/Image/Video (${gCount} ads under ${google.advertiser_entities.join(', ')}) ` +
-      `plus ${liCount} active LinkedIn ads, leaving cheap Meta retargeting completely untouched (0 active ads, 0 Meta Pixel).`;
-    weakest =
-      "LinkedIn campaigns lead heavily with bottom-of-funnel 'Request Demo' framing (6 of 7 ads) alongside 1 free-book Document ad, " +
-      'without a Meta retargeting loop to convert book readers and GitHub/docs visitors.';
-    missing =
-      'Meta Retargeting + Google Conversion Tracking clarity (0 active Meta ads and no Meta Pixel/AW tag visible in initial HTML to capture docs/book traffic).';
-    tests = [
-      {
-        channel: 'Meta Retargeting',
-        hook: "Read our 'AI Agents in Production' engineering book — build in TS",
-        angle: 'Retarget Docs, Quickstart, and Book download visitors on IG/FB Feeds at fraction-of-LinkedIn CPM.',
-      },
-      {
-        channel: 'LinkedIn Thought Leader',
-        hook: 'TypeScript agent harness architecture teardown',
-        angle: "Promote developer-led code walkthroughs ahead of 'Request Demo' direct pitches.",
-      },
-      {
-        channel: 'Google Search',
-        hook: "Comparison & migration intent ('TypeScript agent framework vs LangGraph')",
-        angle: 'Pair exact-match TS developer queries directly with interactive sandbox quickstart pages.',
-      },
-    ];
-    plan = 'AI Agency ($990/mo, or $490/mo annual)';
-    rationale =
-      'Automates Meta retargeting variants and LinkedIn creative iteration without needing full-time creative headcount.';
+    // Pattern 3: Active Google + LinkedIn funnel, missing Meta retargeting
+    if (site.domain === 'mastra.ai') {
+      archetype = 'Strong B2D Funnel Missing Meta Retargeting Loop';
+      summary =
+        `${companyName} runs coordinated Google Search/Image/Video (${gCount} ads under ${google.advertiser_entities.join(', ')}) ` +
+        `plus ${liCount} active LinkedIn ads, leaving cheap Meta retargeting completely untouched (0 active ads, 0 Meta Pixel).`;
+      weakest =
+        "LinkedIn campaigns lead heavily with bottom-of-funnel 'Request Demo' framing (6 of 7 ads) alongside 1 free-book Document ad, " +
+        'without a Meta retargeting loop to convert book readers and GitHub/docs visitors.';
+      missing =
+        'Meta Retargeting + Google Conversion Tracking clarity (0 active Meta ads and no Meta Pixel/AW tag visible in initial HTML to capture docs/book traffic).';
+      tests = [
+        {
+          channel: 'Meta Retargeting',
+          hook: "Read our 'AI Agents in Production' engineering book — build in TS",
+          angle: 'Retarget Docs, Quickstart, and Book download visitors on IG/FB Feeds at fraction-of-LinkedIn CPM.',
+        },
+        {
+          channel: 'LinkedIn Thought Leader',
+          hook: 'TypeScript agent harness architecture teardown',
+          angle: "Promote developer-led code walkthroughs ahead of 'Request Demo' direct pitches.",
+        },
+        {
+          channel: 'Google Search',
+          hook: "Comparison & migration intent ('TypeScript agent framework vs LangGraph')",
+          angle: 'Pair exact-match TS developer queries directly with interactive sandbox quickstart pages.',
+        },
+      ];
+      plan = 'AI Agency ($990/mo, or $490/mo annual)';
+      rationale =
+        'Automates Meta retargeting variants and LinkedIn creative iteration without needing full-time creative headcount.';
+    } else {
+      const hasMetaPx = site.pixels_detected.some((p) => p.includes('Meta Pixel'));
+      const fmtSummary =
+        Object.entries(linkedin.formats)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(', ') || `Single Image Ad: ${linkedin.samples.length}`;
+      archetype = 'Active Google + LinkedIn Funnel Missing Meta Retargeting Loop';
+      summary =
+        `${companyName} runs active Google Ads (${gCount} creatives${google.advertiser_entities.length ? ` under ${google.advertiser_entities.join(', ')}` : ''}) ` +
+        `and ${liCount} active LinkedIn ads, while leaving Meta retargeting untouched (0 active Meta ads).`;
+      weakest =
+        `LinkedIn creative mix (${fmtSummary}) carries acquisition load without a low-CPM Meta retargeting loop to recapture site visitors.`;
+      missing = hasMetaPx
+        ? 'Active Meta Retargeting Campaigns (Meta Pixel is installed on-site, but 0 active Meta ads are running).'
+        : 'Meta Pixel + Retargeting Layer (0 active Meta ads and no Meta Pixel detected in HTML/GTM to capture warm site traffic).';
+      tests = [
+        {
+          channel: 'Meta Retargeting',
+          hook: `${cleanText(valueProp, 52)} — social proof & ROI cards`,
+          angle: 'Retarget pricing, demo, and high-intent page visitors across IG/FB feeds at a fraction of LinkedIn CPM.',
+        },
+        {
+          channel: 'LinkedIn Video / Document',
+          hook: `20s live workflow walkthrough for ${companyName}`,
+          angle: 'Pair direct demo CTAs with product-led video or benchmark Document ads to cut CPC.',
+        },
+        {
+          channel: 'Google Search',
+          hook: `High-intent category & competitor-alternative terms for ${companyName}`,
+          angle: 'Align exact-match search ads with conversion-tracked demo and pricing landing pages.',
+        },
+      ];
+      plan = 'AI Agency ($990/mo, or $490/mo annual)';
+      rationale =
+        'Automates Meta retargeting variants and LinkedIn/Google creative iteration without adding full-time creative headcount.';
+    }
   } else if (google.status === 'paused_recent' || linkedin.status === 'historical_only') {
     // Pattern 4: Recently paused search or historical-only LinkedIn footprint
     if (site.domain === 'blaxel.ai') {

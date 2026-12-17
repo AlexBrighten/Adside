@@ -24,7 +24,6 @@ interface PipelineTabProps {
   paidRole: string;
   postedSal: string;
   statusFilter: string;
-  techFilter: string;
   maxTeam: number;
   sort: SortMode;
   statusMap: Record<string, string>;
@@ -36,7 +35,6 @@ interface PipelineTabProps {
   onChangePaidRole: (val: string) => void;
   onChangePostedSal: (val: string) => void;
   onChangeStatusFilter: (val: string) => void;
-  onChangeTechFilter: (val: string) => void;
   onChangeMaxTeam: (val: number) => void;
   onChangeSort: (sort: SortMode) => void;
   onResetShortlist: () => void;
@@ -54,7 +52,6 @@ export function PipelineTab({
   paidRole,
   postedSal,
   statusFilter,
-  techFilter,
   maxTeam,
   sort,
   statusMap,
@@ -66,7 +63,6 @@ export function PipelineTab({
   onChangePaidRole,
   onChangePostedSal,
   onChangeStatusFilter,
-  onChangeTechFilter,
   onChangeMaxTeam,
   onChangeSort,
   onResetShortlist,
@@ -81,24 +77,11 @@ export function PipelineTab({
     [enrichedRows]
   );
 
-  const topTech = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const r of enrichedRows) {
-      for (const t of r._techList) {
-        counts[t] = (counts[t] || 0) + 1;
-      }
-    }
-    return Object.entries(counts)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 7);
-  }, [enrichedRows]);
-
   const activeFilterCount = [
     tier !== 'all',
     paidRole !== 'all',
     postedSal !== 'all',
     statusFilter !== 'all',
-    techFilter !== 'all',
     maxTeam !== 199,
   ].filter(Boolean).length;
 
@@ -259,20 +242,7 @@ export function PipelineTab({
               </div>
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)', marginRight: 4 }}>Tech:</span>
-                {topTech.map(([name, cnt]) => (
-                  <button
-                    key={name}
-                    type="button"
-                    onClick={() => onChangeTechFilter(techFilter === name ? 'all' : name)}
-                    className={`pill-btn pill-btn-sm ${techFilter === name ? 'pill-btn-ink' : ''}`}
-                  >
-                    {name} ({cnt})
-                  </button>
-                ))}
-              </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
               <button
                 type="button"
                 onClick={onResetShortlist}

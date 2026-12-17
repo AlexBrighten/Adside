@@ -1,12 +1,14 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import type {
   CompanyAuditReport,
   EnrichedProspect,
   PlanMode,
   TouchType,
 } from '@/types/adside';
+import { safeSlug } from '@/lib/audit-agent/utils';
 import {
   REVIEW_STATUS_OPTIONS,
   formatDeltaK,
@@ -115,7 +117,13 @@ export function ProspectDrawer({
               {row._team} ppl
             </span>
           </div>
-          <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+          <div style={{ display: 'flex', gap: 6, flexShrink: 0, alignItems: 'center' }}>
+            <Link
+              href={`/companies/${encodeURIComponent(safeSlug(row.company_name))}`}
+              className="pill-btn pill-btn-sm"
+            >
+              Company Page ↗
+            </Link>
             <button
               type="button"
               disabled={!prevRow}

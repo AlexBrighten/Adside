@@ -44,6 +44,14 @@ const UNRELATED_BRANDS = [
   'trip conductor',
   'inland luxury',
   'harperdb',
+  'in the pocket',
+  'pocketnest',
+  'garagenlager',
+  'morris garages',
+  'garage de provence',
+  't garage',
+  'master mechanics garage',
+  'global garage',
 ] as const;
 
 function uniqueSorted(values: Iterable<string>): string[] {
@@ -327,7 +335,10 @@ export async function collectLinkedinAds(
     keywords.push(companyName.toLowerCase());
   }
 
-  const searchUrl12m = `https://www.linkedin.com/ad-library/search?accountOwner=${encodeURIComponent(companyName)}`;
+  const numericPageId = targetPageId && /^\d+$/.test(targetPageId) ? targetPageId : null;
+  const searchUrl12m = numericPageId
+    ? `https://www.linkedin.com/ad-library/search?companyIds=${encodeURIComponent(numericPageId)}`
+    : `https://www.linkedin.com/ad-library/search?accountOwner=${encodeURIComponent(companyName)}`;
   const searchUrl30d = `${searchUrl12m}&dateOption=last-30-days`;
 
   let raw30: number | null = null;

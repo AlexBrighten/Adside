@@ -100,7 +100,7 @@ export function OverviewTab({
                 className={`seg-btn ${overviewGroup === 'p1' ? 'active' : ''}`}
                 style={{ padding: '4px 10px' }}
               >
-                Check First (8)
+                Check First ({p1Rows.length})
               </button>
               <button
                 type="button"
@@ -208,7 +208,7 @@ export function OverviewTab({
         <section className="bento-card span-4" style={{ justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
             <div>
-              <div className="muted">30-Company Cohort Map</div>
+              <div className="muted">{enrichedRows.length}-Company Cohort Map</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
                 <span className="hero-num tabular">{activeList.length}</span>
                 <span className="muted">active · {enrichedRows.length - activeList.length} excluded</span>
@@ -249,10 +249,12 @@ export function OverviewTab({
               <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-p3)' }} />
               Mid-Size ({enrichedRows.filter((r) => r._tierOrder === 3).length})
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-ex)' }} />
-              200+ ({enrichedRows.filter((r) => r._tierOrder === 4).length})
-            </span>
+            {enrichedRows.some((r) => r._tierOrder === 4) ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-ex)' }} />
+                200+ ({enrichedRows.filter((r) => r._tierOrder === 4).length})
+              </span>
+            ) : null}
           </div>
         </section>
 

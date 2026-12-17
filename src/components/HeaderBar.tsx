@@ -2,25 +2,18 @@
 
 import React from 'react';
 import Link from 'next/link';
-import type { PresetId, TabId, ThemeMode } from '@/types/adside';
+import type { PresetId, TabId } from '@/types/adside';
 
 interface HeaderBarProps {
   activeTab: TabId;
   activePreset: PresetId;
-  theme: ThemeMode;
-  filteredCount: number;
   totalCount: number;
   activeCount: number;
   p1Count: number;
   leanCount: number;
   largeCount: number;
-  isCustomData: boolean;
   onSelectTab: (tab: TabId) => void;
   onSelectPreset: (preset: Exclude<PresetId, ''>) => void;
-  onToggleTheme: () => void;
-  onImportCsv: (file: File) => void;
-  onExportCsv: () => void;
-  onResetCsv: () => void;
 }
 
 const TAB_ITEMS: Array<{ id: TabId; label: string }> = [
@@ -57,20 +50,13 @@ const PAGE_TITLES: Record<TabId, [string, string]> = {
 export function HeaderBar({
   activeTab,
   activePreset,
-  theme,
-  filteredCount,
   totalCount,
   activeCount,
   p1Count,
   leanCount,
   largeCount,
-  isCustomData,
   onSelectTab,
   onSelectPreset,
-  onToggleTheme,
-  onImportCsv,
-  onExportCsv,
-  onResetCsv,
 }: HeaderBarProps) {
   const [title, subtitle] = PAGE_TITLES[activeTab] || PAGE_TITLES.overview;
 
@@ -78,8 +64,12 @@ export function HeaderBar({
     { id: 'shortlist', label: `Active (${activeCount})` },
     { id: 'check_first', label: `Check First (${p1Count})` },
     { id: 'lean_salary', label: `Lean ≤60 (${leanCount})` },
-    { id: 'dropped_large', label: `Excluded 200+ (${largeCount})` },
-    { id: 'all_30', label: `All (${totalCount})` },
+    ...(largeCount > 0
+      ? [
+          { id: 'dropped_large' as const, label: `Excluded 200+ (${largeCount})` },
+          { id: 'all_30' as const, label: `All (${totalCount})` },
+        ]
+      : []),
   ];
 
   return (
@@ -100,9 +90,6 @@ export function HeaderBar({
                 by Alex Job Brighten ↗
               </a>
             </div>
-            <div className="brand-sub tabular">
-              {filteredCount} shown · {largeCount} large (200+) excluded by default
-            </div>
           </div>
         </div>
 
@@ -119,37 +106,10 @@ export function HeaderBar({
               {item.label}
             </button>
           ))}
-        </nav>
-
-        <div className="actions">
-          <button type="button" onClick={onToggleTheme} className="pill-btn">
-            {theme === 'light' ? 'Dark' : 'Light'}
-          </button>
-          <Link href="/audits" className="pill-btn">
-            Audit Hub
+          <Link href="/companies" className="tab-btn">
+            Companies
           </Link>
-          <label className="pill-btn" style={{ cursor: 'pointer' }}>
-            <span>Import CSV</span>
-            <input
-              type="file"
-              accept=".csv,text/csv"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) onImportCsv(file);
-                e.currentTarget.value = '';
-              }}
-            />
-          </label>
-          <button type="button" onClick={onExportCsv} className="pill-btn pill-btn-ink">
-            Export Shortlist
-          </button>
-          {isCustomData ? (
-            <button type="button" onClick={onResetCsv} className="pill-btn">
-              Reset
-            </button>
-          ) : null}
-        </div>
+        </nav>
       </div>
 
       <div className="page-head">

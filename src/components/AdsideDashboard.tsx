@@ -10,19 +10,17 @@ import type {
   ProspectRow,
   SortMode,
   TabId,
-  ThemeMode,
   TouchType,
 } from '@/types/adside';
 import {
   STORAGE_KEYS,
   buildAuditLookup,
-  buildShortlistCsv,
   enrichRow,
   filterAndSortRows,
   normalizeDomainKey,
   parseCSV,
 } from '@/lib/shortlist';
-import { useLocalStorageJson, useLocalStorageString } from '@/lib/use-local-storage';
+import { useLocalStorageJson } from '@/lib/use-local-storage';
 import { HeaderBar } from './HeaderBar';
 import { OverviewTab } from './OverviewTab';
 import { PipelineTab } from './PipelineTab';
@@ -63,13 +61,8 @@ export function AdsideDashboard({
     STORAGE_KEYS.links,
     EMPTY_BOOL_RECORD
   );
-  const [storedTheme, setStoredTheme] = useLocalStorageString(STORAGE_KEYS.theme, 'light');
-
-  const theme: ThemeMode = storedTheme === 'dark' ? 'dark' : 'light';
   const rawRows = customRows && customRows.length > 0 ? customRows : initialShortlist;
-  const isCustomData = Boolean(customRows && customRows.length > 0);
   const audits = customAudits && customAudits.length > 0 ? customAudits : initialAudits;
-  const isCustomAudits = Boolean(customAudits && customAudits.length > 0);
 
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [activePreset, setActivePreset] = useState<PresetId>('shortlist');
@@ -81,7 +74,6 @@ export function AdsideDashboard({
   const [paidRole, setPaidRole] = useState('all');
   const [postedSal, setPostedSal] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [techFilter, setTechFilter] = useState('all');
   const [maxTeam, setMaxTeam] = useState(199);
   const [sort, setSort] = useState<SortMode>('priority-asc');
 
@@ -95,16 +87,10 @@ export function AdsideDashboard({
   const [drawerTouch, setDrawerTouch] = useState<TouchType>('email1');
   const [mobileWorkbenchDetail, setMobileWorkbenchDetail] = useState(false);
   const [selectedAuditDomain, setSelectedAuditDomain] = useState(
-    initialAudits[0]?.domain || 'mastra.ai'
+    initialAudits[0]?.domain || 'harperinsure.com'
   );
 
   const [isRunningAudit, setIsRunningAudit] = useState(false);
-  const [auditBatchProgress, setAuditBatchProgress] = useState<{
-    done: number;
-    total: number;
-    current: string;
-    failed: number;
-  } | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -114,10 +100,6 @@ export function AdsideDashboard({
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToast(null), 2400);
   }, []);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
 
   const enrichedRows = useMemo(
     () => rawRows.map((row, idx) => enrichRow(row, idx)),
@@ -134,7 +116,6 @@ export function AdsideDashboard({
           paidRole,
           postedSal,
           status: statusFilter,
-          tech: techFilter,
           maxTeam,
           sort,
           planMode,
@@ -150,7 +131,6 @@ export function AdsideDashboard({
       paidRole,
       postedSal,
       statusFilter,
-      techFilter,
       maxTeam,
       sort,
       planMode,
@@ -180,16 +160,10 @@ export function AdsideDashboard({
     [enrichedRows]
   );
 
-  const handleToggleTheme = () => {
-    const next: ThemeMode = theme === 'light' ? 'dark' : 'light';
-    setStoredTheme(next);
-  };
-
   const applyPreset = (id: Exclude<PresetId, ''>) => {
     setActivePreset(id);
     setSearch('');
     setStatusFilter('all');
-    setTechFilter('all');
 
     if (id === 'check_first') {
       setTier('Priority 1: Small + Paid Ads + Salary');
@@ -268,167 +242,6 @@ export function AdsideDashboard({
     },
     [setCustomRows, showToast]
   );
-
-  const handleResetCsv = () => {
-    setCustomRows(null);
-    setWorkbenchOrder(1);
-    showToast('Restored default dataset');
-  };
-
-  const handleExportCsv = () => {
-    if (!filteredRows.length) {
-      showToast('No rows to export');
-      return;
-    }
-    const csv = buildShortlistCsv(filteredRows, statusMap, linkCheckedMap, notesMap);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'adside_prioritized_shortlist_export.csv';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast(`Exported ${filteredRows.length} rows`);
-  };
-
-  const handleImportAuditJson = (text: string) => {
-    try {
-      const parsed = JSON.parse(text);
-      const incoming: CompanyAuditReport[] = Array.isArray(parsed)
-        ? parsed
-        : parsed && parsed.domain && parsed.diagnosis
-          ? [parsed]
-          : [];
-      if (!incoming.length) {
-        showToast('No audit records found in JSON');
-        return;
-      }
-      const byDomain = new Map<string, CompanyAuditReport>(
-        (audits.length ? audits : initialAudits).map((a) => [normalizeDomainKey(a.domain), a])
-      );
-      for (const item of incoming) {
-        if (item?.domain) byDomain.set(normalizeDomainKey(item.domain), item);
-      }
-      const merged = Array.from(byDomain.values());
-      setCustomAudits(merged);
-      setSelectedAuditDomain(incoming[0].domain);
-      showToast(`Imported ${incoming.length} audit(s)`);
-    } catch {
-      showToast('Invalid JSON file');
-    }
-  };
-
-  const handleResetAudits = () => {
-    setCustomAudits(null);
-    setSelectedAuditDomain(initialAudits[0]?.domain || 'mastra.ai');
-    showToast('Restored default portfolio audits');
-  };
-
-  const handleExportAuditsJson = () => {
-    if (!audits.length) {
-      showToast('No audits to export');
-      return;
-    }
-    const blob = new Blob([JSON.stringify(audits, null, 2)], {
-      type: 'application/json;charset=utf-8;',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'portfolio_audit_results.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast(`Exported ${audits.length} audits`);
-  };
-
-  const handleRunShortlistBatch = async () => {
-    if (isRunningAudit) return;
-
-    const seen = new Set<string>();
-    const targets: EnrichedProspect[] = [];
-    for (const r of enrichedRows) {
-      const dom = normalizeDomainKey(r.domain);
-      if (!dom || seen.has(dom)) continue;
-      seen.add(dom);
-      targets.push(r);
-    }
-    if (!targets.length) return;
-
-    setIsRunningAudit(true);
-    let done = 0;
-    let failed = 0;
-    setAuditBatchProgress({
-      done: 0,
-      total: targets.length,
-      current: targets[0].company_name,
-      failed: 0,
-    });
-
-    const byDomain = new Map<string, CompanyAuditReport>(
-      audits.map((a) => [normalizeDomainKey(a.domain), a])
-    );
-
-    let cursor = 0;
-    const workerCount = Math.min(2, targets.length);
-    const workers = Array.from({ length: workerCount }, async () => {
-      while (cursor < targets.length) {
-        const idx = cursor;
-        cursor += 1;
-        const row = targets[idx];
-        const dom = normalizeDomainKey(row.domain);
-        setAuditBatchProgress({
-          done,
-          total: targets.length,
-          current: row.company_name,
-          failed,
-        });
-        try {
-          const res = await fetch('/api/audits/run', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              url: `https://${dom}`,
-              company: row.company_name,
-            }),
-          });
-          const data = (await res.json()) as {
-            reports?: CompanyAuditReport[];
-          };
-          if (res.ok && data.reports?.[0]) {
-            const rep = data.reports[0];
-            byDomain.set(normalizeDomainKey(rep.domain), rep);
-            setCustomAudits(Array.from(byDomain.values()));
-          } else {
-            failed += 1;
-          }
-        } catch {
-          failed += 1;
-        } finally {
-          done += 1;
-          setAuditBatchProgress({
-            done,
-            total: targets.length,
-            current: row.company_name,
-            failed,
-          });
-        }
-      }
-    });
-
-    await Promise.all(workers);
-    setAuditBatchProgress(null);
-    setIsRunningAudit(false);
-    const succeeded = targets.length - failed;
-    showToast(
-      failed > 0
-        ? `Merged ${succeeded}/${targets.length} shortlist audits (${failed} failed)`
-        : `Audited & merged all ${succeeded} shortlist companies`
-    );
-  };
 
   const handleRunAudit = async (params: {
     url?: string;
@@ -525,20 +338,13 @@ export function AdsideDashboard({
       <HeaderBar
         activeTab={activeTab}
         activePreset={activePreset}
-        theme={theme}
-        filteredCount={filteredRows.length}
         totalCount={enrichedRows.length}
         activeCount={counts.activeCount}
         p1Count={counts.p1Count}
         leanCount={counts.leanCount}
         largeCount={counts.largeCount}
-        isCustomData={isCustomData}
         onSelectTab={setActiveTab}
         onSelectPreset={applyPreset}
-        onToggleTheme={handleToggleTheme}
-        onImportCsv={handleCsvFile}
-        onExportCsv={handleExportCsv}
-        onResetCsv={handleResetCsv}
       />
 
       {activeTab === 'overview' ? (
@@ -573,7 +379,6 @@ export function AdsideDashboard({
           paidRole={paidRole}
           postedSal={postedSal}
           statusFilter={statusFilter}
-          techFilter={techFilter}
           maxTeam={maxTeam}
           sort={sort}
           statusMap={statusMap}
@@ -598,10 +403,6 @@ export function AdsideDashboard({
           }}
           onChangeStatusFilter={(val) => {
             setStatusFilter(val);
-            setActivePreset('');
-          }}
-          onChangeTechFilter={(val) => {
-            setTechFilter(val);
             setActivePreset('');
           }}
           onChangeMaxTeam={(val) => {
@@ -649,11 +450,6 @@ export function AdsideDashboard({
           onChangeMonthlySpendK={setMonthlySpendK}
           onChangeOffsetPct={setOffsetPct}
           onOpenDrawer={(order) => setSelectedOrder(order)}
-          onFilterByTech={(techName) => {
-            setTechFilter(techName);
-            setActivePreset('');
-            setActiveTab('pipeline');
-          }}
         />
       ) : null}
 
@@ -661,18 +457,9 @@ export function AdsideDashboard({
         <AuditsTab
           audits={audits}
           selectedAuditDomain={selectedAuditDomain}
-          isCustomAudits={isCustomAudits}
-          shortlistCount={prospectByDomain.size}
           prospectByDomain={prospectByDomain}
-          isRunningAudit={isRunningAudit}
-          batchProgress={auditBatchProgress}
           onSelectDomain={setSelectedAuditDomain}
-          onImportAuditJson={handleImportAuditJson}
-          onExportAuditsJson={handleExportAuditsJson}
-          onResetAudits={handleResetAudits}
           onOpenDrawer={(order) => setSelectedOrder(order)}
-          onRunAudit={handleRunAudit}
-          onRunShortlistBatch={handleRunShortlistBatch}
         />
       ) : null}
 

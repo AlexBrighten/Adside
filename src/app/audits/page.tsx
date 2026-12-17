@@ -65,6 +65,9 @@ async function AuditHubContent() {
                 <a href={`/api/audits/${encodeURIComponent(slug)}/markdown`} className="pill-btn">
                   .md
                 </a>
+                <Link href={`/companies/${encodeURIComponent(slug)}`} className="pill-btn">
+                  Company Page ↗
+                </Link>
                 <Link href={`/audits/${slug}`} className="pill-btn pill-btn-ink">
                   Open 1-Page Audit →
                 </Link>

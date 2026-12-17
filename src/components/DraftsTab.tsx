@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import type { EnrichedProspect, TouchType } from '@/types/adside';
+import { safeSlug } from '@/lib/audit-agent/utils';
 import {
   REVIEW_STATUS_OPTIONS,
   getRowStatus,
@@ -75,7 +77,14 @@ export function DraftsTab({
     : '';
 
   return (
-    <main>
+    <main style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <section role="note" aria-label="Draft review disclaimer" className="draft-disclaimer">
+        <span className="draft-disclaimer-badge">AI-Generated</span>
+        <span>
+          These outreach drafts are AI-generated and will be modified when a lead is verified for outreach.
+        </span>
+      </section>
+
       <div className="grid-12" style={{ alignItems: 'start' }}>
         <section
           className={`bento-card span-4 ${mobileWorkbenchDetail ? 'max-lg:hidden' : ''}`}
@@ -166,6 +175,12 @@ export function DraftsTab({
                     </div>
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    <Link
+                      href={`/companies/${encodeURIComponent(safeSlug(selected.company_name))}`}
+                      className="pill-btn pill-btn-sm"
+                    >
+                      Company Page ↗
+                    </Link>
                     <select
                       value={getRowStatus(selected, statusMap)}
                       onChange={(e) => onSetStatus(selected._origRank, e.target.value)}
@@ -280,7 +295,7 @@ export function DraftsTab({
                   >
                     Copy Draft
                   </button>
-                  <span className="muted tabular">{bodyText.length} chars · Draft for Adside review</span>
+                  <span className="muted tabular">{bodyText.length} chars · AI-generated draft · refined upon verification</span>
                 </div>
 
                 <div style={{ paddingTop: 10, borderTop: '1px solid var(--border-soft)' }}>

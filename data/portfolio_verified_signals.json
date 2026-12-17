@@ -135,6 +135,105 @@
         "page_id": "769324699592595",
         "note": "0 Meta/Instagram ads (active_status=all) despite Meta Pixel wired in GTM-5S9FQX8G"
       }
+    },
+    "tryprofound.com": {
+      "company_name": "Profound",
+      "portfolio_track": "Series A/B AI Marketing Platform",
+      "category": "AI Visibility & Agentic Marketing SaaS (B2B)",
+      "hiring_signal": "Performance Marketer ($145K-$175K/yr, Ashby, posted 2026-12-16)",
+      "linkedin": {
+        "search_terms": ["Profound"],
+        "keywords": ["tryprofound", "b2a", "ai marketing", "airops"],
+        "verified_total_ads": 420
+      },
+      "google": {
+        "status": "active",
+        "count": 300,
+        "advertisers": {"Cooper Square Technologies, Inc": 300},
+        "formats": {"TEXT": 19, "VIDEO": 16, "IMAGE": 5},
+        "transparency_url": "https://adstransparency.google.com/?region=anywhere&domain=tryprofound.com"
+      },
+      "meta": {
+        "status": "none_active",
+        "count": 0,
+        "page_name": null,
+        "note": "0 active Meta/Instagram ads returned for tryprofound.com"
+      }
+    },
+    "arketa.com": {
+      "company_name": "Arketa",
+      "portfolio_track": "Series A ($15M) Fitness & Wellness SaaS",
+      "category": "Fitness & Wellness Studio OS (B2B SaaS)",
+      "hiring_signal": "Performance Marketing Manager ($110K-$160K/yr, Ashby, posted 2026-11-18)",
+      "linkedin": {
+        "search_terms": ["Arketa"],
+        "keywords": ["arketa", "studio software", "fitness"],
+        "verified_total_ads": 0,
+        "exact_domain_ads": 0
+      },
+      "google": {
+        "status": "active",
+        "count": 300,
+        "advertisers": {"Sutra Fitness, Inc": 300},
+        "formats": {"TEXT": 35, "VIDEO": 3, "IMAGE": 2},
+        "transparency_url": "https://adstransparency.google.com/?region=anywhere&domain=arketa.com"
+      },
+      "meta": {
+        "status": "none_active",
+        "count": 0,
+        "page_name": null,
+        "note": "0 exact-domain active Meta ads despite Meta Pixel wired in GTM-5X7PDLTD"
+      }
+    },
+    "shopgarage.com": {
+      "company_name": "Garage",
+      "portfolio_track": "YC W24 ($60M Raised) · Industrial AI Marketplace",
+      "category": "AI Asset Marketplace (B2B / Municipal)",
+      "hiring_signal": "Performance Marketer ($120K-$175K/yr, YC Jobs)",
+      "linkedin": {
+        "search_terms": ["Garage"],
+        "keywords": ["shopgarage", "withgarage", "municipalities"],
+        "verified_total_ads": 0,
+        "exact_domain_ads": 0
+      },
+      "google": {
+        "status": "active",
+        "count": 47,
+        "advertisers": {"Garage Technologies, Inc.": 47},
+        "formats": {"TEXT": 20, "IMAGE": 11, "VIDEO": 9},
+        "transparency_url": "https://adstransparency.google.com/?region=anywhere&domain=shopgarage.com"
+      },
+      "meta": {
+        "status": "none_active",
+        "count": 0,
+        "page_name": null,
+        "note": "0 exact-domain active Meta ads returned for shopgarage.com"
+      }
+    },
+    "heypocket.com": {
+      "company_name": "Pocket",
+      "portfolio_track": "YC W26 · AI Hardware & B2B Workflow",
+      "category": "AI Note-Taking Hardware & B2B SaaS",
+      "hiring_signal": "Founding Growth Marketer, B2B ($150K-$200K/yr, YC Jobs)",
+      "linkedin": {
+        "page_id": "103716665",
+        "search_terms": ["Pocket"],
+        "keywords": ["pocket for business", "heypocket", "hipaa mode"],
+        "verified_total_ads": 17
+      },
+      "google": {
+        "status": "active",
+        "count": 5000,
+        "advertisers": {"Open Vision Engineering, Inc.": 5000},
+        "formats": {"IMAGE": 29, "VIDEO": 8, "TEXT": 3},
+        "transparency_url": "https://adstransparency.google.com/?region=anywhere&domain=heypocket.com"
+      },
+      "meta": {
+        "status": "none_active",
+        "count": 0,
+        "page_name": null,
+        "note": "0 exact-domain active Meta ads returned for heypocket.com"
+      }
     }
   }
 }

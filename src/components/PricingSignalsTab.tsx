@@ -19,7 +19,6 @@ interface PricingSignalsTabProps {
   onChangeMonthlySpendK: (val: number) => void;
   onChangeOffsetPct: (pct: number) => void;
   onOpenDrawer: (order: number) => void;
-  onFilterByTech: (tech: string) => void;
 }
 
 const JITTER_OFFSETS: ReadonlyArray<readonly [number, number]> = [
@@ -47,7 +46,6 @@ export function PricingSignalsTab({
   onChangeMonthlySpendK,
   onChangeOffsetPct,
   onOpenDrawer,
-  onFilterByTech,
 }: PricingSignalsTabProps) {
   const [isNarrow, setIsNarrow] = useState(false);
   const [hoveredPoint, setHoveredPoint] = useState<{
@@ -110,8 +108,8 @@ export function PricingSignalsTab({
   }, [salRows, planMode, monthlySpendK, offsetPct]);
 
   const scatterLayout = useMemo(() => {
-    const W = isNarrow ? 340 : 640;
-    const H = isNarrow ? 250 : 290;
+    const W = isNarrow ? 340 : 1040;
+    const H = isNarrow ? 250 : 300;
     const padL = isNarrow ? 42 : 52;
     const padR = isNarrow ? 14 : 24;
     const padT = 20;
@@ -167,21 +165,6 @@ export function PricingSignalsTab({
       points,
     };
   }, [isNarrow, salRows, annualFeeK]);
-
-  const topTech = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const r of filteredRows) {
-      for (const t of r._techList) {
-        counts[t] = (counts[t] || 0) + 1;
-      }
-    }
-    return Object.entries(counts)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8);
-  }, [filteredRows]);
-
-  const maxTech = Math.max(1, ...topTech.map(([, c]) => c));
-  const techColors = ['var(--c-p1)', 'var(--c-p2)', 'var(--c-p3)', 'var(--primary)'];
 
   const sortedSal = useMemo(
     () =>
@@ -340,8 +323,7 @@ export function PricingSignalsTab({
         </div>
       </section>
 
-      <div className="grid-12">
-        <section className="bento-card span-7">
+      <section className="bento-card">
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
             <div>
               <h2 className="card-title">Posted Max Salary vs. Team Size</h2>
@@ -551,40 +533,7 @@ export function PricingSignalsTab({
               </div>
             ) : null}
           </div>
-        </section>
-
-        <section className="bento-card span-5">
-          <div>
-            <h2 className="card-title">Top Detected Tech Stack</h2>
-            <div className="muted">Click any bar to filter Pipeline.</div>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {topTech.map(([name, cnt], idx) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => onFilterByTech(name)}
-                style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
-                  <span style={{ fontWeight: 500 }}>{name}</span>
-                  <span className="mono tabular muted">{cnt}</span>
-                </div>
-                <div style={{ width: '100%', height: 7, borderRadius: 999, background: 'var(--surface-2)', overflow: 'hidden' }}>
-                  <div
-                    style={{
-                      height: '100%',
-                      borderRadius: 999,
-                      width: `${Math.round((cnt / maxTech) * 100)}%`,
-                      background: techColors[idx % techColors.length],
-                    }}
-                  />
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-      </div>
+      </section>
 
       <section className="bento-card">
         <div>

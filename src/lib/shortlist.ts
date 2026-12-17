@@ -299,7 +299,6 @@ export interface FilterCriteria {
   paidRole: string;
   postedSal: string;
   status: string;
-  tech: string;
   maxTeam: number;
   sort: SortMode;
   planMode: PlanMode;
@@ -322,7 +321,6 @@ export function filterAndSortRows(
     if (criteria.postedSal === 'yes' && !r._postedSal) return false;
     if (criteria.postedSal === 'no' && r._postedSal) return false;
     if (criteria.status !== 'all' && getRowStatus(r, statusMap) !== criteria.status) return false;
-    if (criteria.tech !== 'all' && !r._techList.includes(criteria.tech)) return false;
     return true;
   });
 
