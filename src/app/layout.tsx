@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
+import { IntroPitchModal } from '@/components/IntroPitchModal';
+import { PitchModalProvider } from '@/components/PitchModalProvider';
 import './globals.css';
 
 const geistSans = Geist({
@@ -48,7 +50,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full flex flex-col">
-        {children}
+        <PitchModalProvider>
+          {children}
+          <IntroPitchModal />
+        </PitchModalProvider>
         <Analytics />
       </body>
     </html>

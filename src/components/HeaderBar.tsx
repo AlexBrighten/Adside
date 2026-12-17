@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { PresetId, TabId } from '@/types/adside';
 import { AdsideSquircle } from './AdsideMark';
+import { PitchModalTrigger } from './PitchModalTrigger';
 
 interface HeaderBarProps {
   activeTab: TabId;
@@ -105,6 +106,7 @@ export function HeaderBar({
               >
                 by Alex Job Brighten ↗
               </a>
+              <PitchModalTrigger variant="header" />
             </div>
           </div>
         </div>
