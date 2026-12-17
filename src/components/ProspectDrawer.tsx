@@ -11,8 +11,10 @@ import type {
 import { safeSlug } from '@/lib/audit-agent/utils';
 import {
   REVIEW_STATUS_OPTIONS,
+  SHORTLIST_SNAPSHOT_DATE,
   formatDeltaK,
   formatMoneyK,
+  formatPostingSource,
   getModeledDeltaK,
   getModeledPricing,
   getRowStatus,
@@ -80,6 +82,7 @@ export function ProspectDrawer({
 
   const status = getRowStatus(row, statusMap);
   const checked = isRowLinkChecked(row, linkCheckedMap);
+  const srcInfo = formatPostingSource(row);
   const delta = getModeledDeltaK(row, planMode, monthlySpendK, offsetPct);
   const { annualFeeK } = getModeledPricing(planMode, monthlySpendK);
   const subjectText = row._cleanSubject;
@@ -173,7 +176,7 @@ export function ProspectDrawer({
                     color: checked ? 'var(--success)' : 'var(--warning)',
                   }}
                 >
-                  {checked ? '✓ Link Checked' : 'Mark Link Checked'}
+                  {checked ? '✓ Link Verified' : 'Verify Link'}
                 </button>
               </div>
             </div>
@@ -196,7 +199,10 @@ export function ProspectDrawer({
               <div className="muted">Role &amp; Evidence</div>
               <div style={{ fontWeight: 600, marginTop: 4 }}>{row.hiring_role_or_adside_use_case}</div>
               <div className="muted" style={{ marginTop: 2 }}>
-                {row.trigger_type}
+                {row.evidence_link_audit || `${srcInfo.sourceLabel} · ${srcInfo.dateLabel}`}
+              </div>
+              <div className="muted" style={{ marginTop: 2 }}>
+                Headcount: {row._team} staff (YC/LinkedIn est., {SHORTLIST_SNAPSHOT_DATE})
               </div>
               <a
                 href={row.source_evidence_url}
@@ -204,7 +210,7 @@ export function ProspectDrawer({
                 rel="noopener noreferrer"
                 style={{ display: 'inline-block', marginTop: 6 }}
               >
-                Open Job / Ad URL ↗
+                Open {srcInfo.sourceLabel} Posting ↗
               </a>
             </div>
             <div className="sub-box">

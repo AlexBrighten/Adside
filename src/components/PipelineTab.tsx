@@ -9,6 +9,8 @@ import type {
 } from '@/types/adside';
 import {
   REVIEW_STATUS_OPTIONS,
+  SHORTLIST_SNAPSHOT_DATE,
+  formatPostingSource,
   getRowStatus,
   getStatusClass,
   getTierColor,
@@ -347,8 +349,9 @@ export function PipelineTab({
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
                                   }}
+                                  title={`Team size est. ${SHORTLIST_SNAPSHOT_DATE} (YC/LinkedIn)`}
                                 >
-                                  {r._team} ppl · {r.domain}
+                                  {r._team} ppl ({SHORTLIST_SNAPSHOT_DATE}) · {r.domain}
                                 </div>
                               </div>
                               <strong
@@ -450,6 +453,7 @@ export function PipelineTab({
                   {filteredRows.map((r) => {
                     const status = getRowStatus(r, statusMap);
                     const checked = isRowLinkChecked(r, linkCheckedMap);
+                    const srcInfo = formatPostingSource(r);
                     const hasAudit = auditByDomain.has(normalizeDomainKey(r.domain));
                     return (
                       <tr key={r._order} onClick={() => onOpenDrawer(r._order)}>
@@ -473,8 +477,10 @@ export function PipelineTab({
                           <div className="clamp-2" style={{ fontWeight: 500 }}>
                             {r.hiring_role_or_adside_use_case}
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                            <span style={{ color: 'var(--text-muted)' }}>{r._triggerGroup}</span>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                            <span style={{ color: 'var(--text-muted)' }}>
+                              {srcInfo.sourceLabel} · {srcInfo.dateLabel}
+                            </span>
                             <a
                               href={r.source_evidence_url}
                               target="_blank"

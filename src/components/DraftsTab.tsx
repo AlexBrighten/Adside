@@ -6,6 +6,8 @@ import type { EnrichedProspect, TouchType } from '@/types/adside';
 import { safeSlug } from '@/lib/audit-agent/utils';
 import {
   REVIEW_STATUS_OPTIONS,
+  SHORTLIST_SNAPSHOT_DATE,
+  formatPostingSource,
   getRowStatus,
   getStatusClass,
   isRowLinkChecked,
@@ -65,6 +67,7 @@ export function DraftsTab({
     null;
 
   const selectedChecked = selected ? isRowLinkChecked(selected, linkCheckedMap) : false;
+  const selectedSource = selected ? formatPostingSource(selected) : null;
 
   const currentIdx = selected ? queue.findIndex((item) => item._order === selected._order) : -1;
   const nextRow = currentIdx >= 0 && currentIdx + 1 < queue.length ? queue[currentIdx + 1] : null;
@@ -169,7 +172,7 @@ export function DraftsTab({
                       <h3 style={{ margin: 0, fontSize: 18 }}>
                         {selected.company_name}{' '}
                         <span style={{ fontSize: 14, fontWeight: 400, color: 'var(--text-muted)' }}>
-                          ({selected._team} ppl)
+                          ({selected._team} ppl · est. {SHORTLIST_SNAPSHOT_DATE})
                         </span>
                       </h3>
                       <div className="muted">
@@ -216,7 +219,7 @@ export function DraftsTab({
                     rel="noopener noreferrer"
                     className="pill-btn pill-btn-sm"
                   >
-                    Job / Ad URL ↗
+                    {selectedSource?.sourceLabel} ({selectedSource?.dateLabel}) ↗
                   </a>
                   <button
                     type="button"
@@ -227,7 +230,7 @@ export function DraftsTab({
                       color: selectedChecked ? 'var(--success)' : 'var(--warning)',
                     }}
                   >
-                    {selectedChecked ? '✓ Link Checked' : 'Mark Link Checked'}
+                    {selectedChecked ? '✓ Link Verified' : 'Verify Link'}
                   </button>
                   {selected.decision_maker_profile_url ? (
                     <a

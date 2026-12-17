@@ -15,16 +15,15 @@ interface HeaderBarProps {
   p1Count: number;
   leanCount: number;
   largeCount: number;
-  onSelectTab: (tab: TabId) => void;
   onSelectPreset: (preset: Exclude<PresetId, ''>) => void;
 }
 
-const TAB_ITEMS: Array<{ id: TabId; label: string }> = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'pipeline', label: 'Pipeline' },
-  { id: 'drafts', label: 'Drafts' },
-  { id: 'analytics', label: 'Pricing & Signals' },
-  { id: 'audits', label: 'AI Audits' },
+const TAB_ITEMS: Array<{ id: TabId; label: string; href: string }> = [
+  { id: 'overview', label: 'Overview', href: '/' },
+  { id: 'pipeline', label: 'Pipeline', href: '/pipeline' },
+  { id: 'drafts', label: 'Drafts', href: '/drafts' },
+  { id: 'analytics', label: 'Pricing & Signals', href: '/pricing' },
+  { id: 'audits', label: 'AI Audits', href: '/ai-audits' },
 ];
 
 const PAGE_TITLES: Record<TabId, { lead: string; accent: string; subtitle: string }> = {
@@ -63,7 +62,6 @@ export function HeaderBar({
   p1Count,
   leanCount,
   largeCount,
-  onSelectTab,
   onSelectPreset,
 }: HeaderBarProps) {
   const pageHead = PAGE_TITLES[activeTab] || PAGE_TITLES.overview;
@@ -119,18 +117,16 @@ export function HeaderBar({
           </div>
         </div>
 
-        <nav className="pill-nav" role="tablist" aria-label="Dashboard sections">
+        <nav className="pill-nav" role="navigation" aria-label="Dashboard sections">
           {TAB_ITEMS.map((item) => (
-            <button
+            <Link
               key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === item.id}
-              onClick={() => onSelectTab(item.id)}
+              href={item.href}
+              aria-current={activeTab === item.id ? 'page' : undefined}
               className={`tab-btn ${activeTab === item.id ? 'active' : ''}`}
             >
               {item.label}
-            </button>
+            </Link>
           ))}
           <Link href="/companies" className="tab-btn">
             Companies

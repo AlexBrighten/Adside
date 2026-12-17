@@ -6,6 +6,8 @@ import type {
   SortMode,
 } from '@/types/adside';
 
+export const SHORTLIST_SNAPSHOT_DATE = '2026-12-16';
+
 export const STORAGE_KEYS = {
   status: 'adside_review_status_v4',
   notes: 'adside_review_notes_v4',
@@ -13,11 +15,14 @@ export const STORAGE_KEYS = {
   customData: 'adside_custom_rows_v4',
   customAudits: 'adside_custom_audits_v1',
   theme: 'adside_bento_theme_v1',
+  planMode: 'adside_plan_mode_v1',
+  monthlySpendK: 'adside_monthly_spend_k_v1',
+  offsetPct: 'adside_offset_pct_v1',
 } as const;
 
 export const REVIEW_STATUS_OPTIONS = [
   'Draft (Cleaned)',
-  'Link Spot-Checked',
+  'Link Verified',
   'Approved by Adside',
   'Needs Proof / Edit',
   'Exclude',
@@ -248,6 +253,23 @@ export function getModeledDeltaK(
   return row._salaryMid * (offsetPct / 100) - annualFeeK;
 }
 
+export function formatPostingSource(row: EnrichedProspect): {
+  sourceLabel: string;
+  dateLabel: string;
+  verified: boolean;
+} {
+  const audit = (row.evidence_link_audit || '').trim();
+  const dateMatch = audit.match(/posted\s+(\d{4}-\d{2}-\d{2})/i);
+  const verified = /^verified\b/i.test(audit);
+  const sourceLabel = row._triggerGroup || row.trigger_type || 'Job Board';
+  const dateLabel = dateMatch
+    ? `posted ${dateMatch[1]}`
+    : verified
+      ? `verified ${SHORTLIST_SNAPSHOT_DATE}`
+      : 'unverified link';
+  return { sourceLabel, dateLabel, verified };
+}
+
 export function isRowLinkChecked(
   row: EnrichedProspect,
   linkCheckedMap: Record<string, boolean>
@@ -264,10 +286,12 @@ export function getRowStatus(
   statusMap: Record<string, string>
 ): string {
   const override = statusMap[String(row._origRank)];
-  if (override) return override;
+  if (override) {
+    return override === 'Link Spot-Checked' ? 'Link Verified' : override;
+  }
   if (row._team >= 200) return 'Exclude';
   if (/^verified\b/i.test((row.evidence_link_audit || '').trim())) {
-    return 'Link Spot-Checked';
+    return 'Link Verified';
   }
   return 'Draft (Cleaned)';
 }
@@ -281,7 +305,7 @@ export function getTierColor(tierOrder: number): string {
 
 export function getStatusClass(status: string): string {
   if (status === 'Approved by Adside') return 'st-approved';
-  if (status === 'Link Spot-Checked') return 'st-checked';
+  if (status === 'Link Verified' || status === 'Link Spot-Checked') return 'st-checked';
   if (status === 'Needs Proof / Edit') return 'st-needs';
   if (status === 'Exclude') return 'st-exclude';
   return '';
@@ -428,7 +452,7 @@ export function buildShortlistCsv(
       r.decision_maker_profile_url,
       r.detected_tech_stack,
       r.source_evidence_url,
-      isRowLinkChecked(r, linkCheckedMap) ? 'Spot-Checked' : 'Unverified',
+      isRowLinkChecked(r, linkCheckedMap) ? 'Verified' : 'Unverified',
       getRowStatus(r, statusMap),
       r._cleanSubject,
       r._cleanE1,

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import type {
   CompanyAuditReport,
   EnrichedProspect,
@@ -12,6 +13,7 @@ import type {
   TabId,
   TouchType,
 } from '@/types/adside';
+import { copyToClipboard } from '@/lib/clipboard';
 import {
   STORAGE_KEYS,
   buildAuditLookup,
@@ -34,6 +36,10 @@ import { AdsideBrandFooter } from './AdsideMark';
 interface AdsideDashboardProps {
   initialShortlist: ProspectRow[];
   initialAudits: CompanyAuditReport[];
+  initialTab?: TabId;
+  initialOrder?: number;
+  initialTouch?: TouchType;
+  initialAuditDomain?: string;
 }
 
 const EMPTY_RECORD: Record<string, string> = {};
@@ -42,7 +48,12 @@ const EMPTY_BOOL_RECORD: Record<string, boolean> = {};
 export function AdsideDashboard({
   initialShortlist,
   initialAudits,
+  initialTab = 'overview',
+  initialOrder,
+  initialTouch,
+  initialAuditDomain,
 }: AdsideDashboardProps) {
+  const router = useRouter();
   const [customRows, setCustomRows] = useLocalStorageJson<ProspectRow[] | null>(
     STORAGE_KEYS.customData,
     null
@@ -63,10 +74,22 @@ export function AdsideDashboard({
     STORAGE_KEYS.links,
     EMPTY_BOOL_RECORD
   );
+  const [planMode, setPlanMode] = useLocalStorageJson<PlanMode>(
+    STORAGE_KEYS.planMode,
+    'managed'
+  );
+  const [monthlySpendK, setMonthlySpendK] = useLocalStorageJson<number>(
+    STORAGE_KEYS.monthlySpendK,
+    35
+  );
+  const [offsetPct, setOffsetPct] = useLocalStorageJson<number>(
+    STORAGE_KEYS.offsetPct,
+    50
+  );
   const rawRows = customRows && customRows.length > 0 ? customRows : initialShortlist;
   const audits = customAudits && customAudits.length > 0 ? customAudits : initialAudits;
 
-  const [activeTab, setActiveTab] = useState<TabId>('overview');
+  const activeTab = initialTab;
   const [activePreset, setActivePreset] = useState<PresetId>('shortlist');
   const [pipelineView, setPipelineView] = useState<PipelineView>('board');
 
@@ -78,17 +101,13 @@ export function AdsideDashboard({
   const [maxTeam, setMaxTeam] = useState(199);
   const [sort, setSort] = useState<SortMode>('priority-asc');
 
-  const [planMode, setPlanMode] = useState<PlanMode>('managed');
-  const [monthlySpendK, setMonthlySpendK] = useState(35);
-  const [offsetPct, setOffsetPct] = useState(50);
-
   const [selectedOrder, setSelectedOrder] = useState<number | null>(null);
-  const [workbenchOrder, setWorkbenchOrder] = useState<number>(1);
-  const [workbenchTouch, setWorkbenchTouch] = useState<TouchType>('email1');
+  const [workbenchOrder, setWorkbenchOrder] = useState<number>(initialOrder || 1);
+  const [workbenchTouch, setWorkbenchTouch] = useState<TouchType>(initialTouch || 'email1');
   const [drawerTouch, setDrawerTouch] = useState<TouchType>('email1');
-  const [mobileWorkbenchDetail, setMobileWorkbenchDetail] = useState(false);
+  const [mobileWorkbenchDetail, setMobileWorkbenchDetail] = useState(Boolean(initialOrder));
   const [selectedAuditDomain, setSelectedAuditDomain] = useState(
-    initialAudits[0]?.domain || 'harperinsure.com'
+    initialAuditDomain ? normalizeDomainKey(initialAuditDomain) : initialAudits[0]?.domain || 'harperinsure.com'
   );
 
   const [isRunningAudit, setIsRunningAudit] = useState(false);
@@ -181,7 +200,7 @@ export function AdsideDashboard({
       setPaidRole('all');
       setPostedSal('all');
       setMaxTeam(500);
-      if (activeTab === 'overview') setActiveTab('pipeline');
+      if (activeTab === 'overview') router.push('/pipeline');
     } else if (id === 'all_30') {
       setTier('all');
       setPaidRole('all');
@@ -212,18 +231,8 @@ export function AdsideDashboard({
   };
 
   const handleCopyText = async (text: string, label: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast(label);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(label);
-    }
+    await copyToClipboard(text);
+    showToast(label);
   };
 
   const handleCsvFile = useCallback(
@@ -346,7 +355,6 @@ export function AdsideDashboard({
         p1Count={counts.p1Count}
         leanCount={counts.leanCount}
         largeCount={counts.largeCount}
-        onSelectTab={setActiveTab}
         onSelectPreset={applyPreset}
       />
 
@@ -364,9 +372,7 @@ export function AdsideDashboard({
           onChangeMonthlySpendK={setMonthlySpendK}
           onChangeOffsetPct={setOffsetPct}
           onOpenDrawer={(order) => setSelectedOrder(order)}
-          onGoToPipeline={() => setActiveTab('pipeline')}
-          onGoToAnalytics={() => setActiveTab('analytics')}
-          onGoToDrafts={() => setActiveTab('drafts')}
+          onCopyText={handleCopyText}
         />
       ) : null}
 
@@ -489,12 +495,17 @@ export function AdsideDashboard({
           setWorkbenchTouch(touch);
           setMobileWorkbenchDetail(true);
           setSelectedOrder(null);
-          setActiveTab('drafts');
+          if (activeTab !== 'drafts') {
+            router.push(`/drafts?order=${order}&touch=${touch}`);
+          }
         }}
         onOpenAudit={(domain) => {
-          setSelectedAuditDomain(normalizeDomainKey(domain));
+          const domKey = normalizeDomainKey(domain);
+          setSelectedAuditDomain(domKey);
           setSelectedOrder(null);
-          setActiveTab('audits');
+          if (activeTab !== 'audits') {
+            router.push(`/ai-audits?domain=${encodeURIComponent(domKey)}`);
+          }
         }}
         onRunAuditForProspect={async (url, company) => {
           await handleRunAudit({ url, company });

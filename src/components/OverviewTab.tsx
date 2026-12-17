@@ -1,15 +1,20 @@
 'use client';
 
-import React from 'react';
-import type { CompanyAuditReport, EnrichedProspect, PlanMode } from '@/types/adside';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import type { CompanyAuditReport, EnrichedProspect, PlanMode, TouchType } from '@/types/adside';
+import { safeSlug } from '@/lib/audit-agent/utils';
 import { AdsideContourOverlay } from './AdsideMark';
 import {
+  SHORTLIST_SNAPSHOT_DATE,
   formatDeltaK,
   formatMoneyK,
+  formatPostingSource,
   getModeledPricing,
   getRowStatus,
   getTierColor,
   isRowLinkChecked,
+  normalizeDomainKey,
 } from '@/lib/shortlist';
 
 interface OverviewTabProps {
@@ -25,10 +30,15 @@ interface OverviewTabProps {
   onChangeMonthlySpendK: (val: number) => void;
   onChangeOffsetPct: (pct: number) => void;
   onOpenDrawer: (order: number) => void;
-  onGoToPipeline: () => void;
-  onGoToAnalytics: () => void;
-  onGoToDrafts: () => void;
+  onCopyText: (text: string, label: string) => void;
 }
+
+const SAMPLE_TOUCHES: Array<[TouchType, string]> = [
+  ['email1', 'Email 1'],
+  ['email2', 'Email 2'],
+  ['email3', 'Email 3'],
+  ['dm', 'LinkedIn / X DM'],
+];
 
 export function OverviewTab({
   enrichedRows,
@@ -43,9 +53,7 @@ export function OverviewTab({
   onChangeMonthlySpendK,
   onChangeOffsetPct,
   onOpenDrawer,
-  onGoToPipeline,
-  onGoToAnalytics,
-  onGoToDrafts,
+  onCopyText,
 }: OverviewTabProps) {
   const p1Rows = enrichedRows.filter((r) => r._tierOrder === 1);
   const groupRows = p1Rows.slice(0, 6);
@@ -59,6 +67,28 @@ export function OverviewTab({
     ...enrichedRows.filter((r) => r._tierOrder === 2),
   ].slice(0, 8);
   const filteredSet = new Set(filteredRows.map((f) => f._order));
+
+  const sampleCandidates = startHereRows.slice(0, 3);
+  const [sampleOrder, setSampleOrder] = useState<number>(sampleCandidates[0]?._order || 1);
+  const [sampleTouch, setSampleTouch] = useState<TouchType>('email1');
+  const sampleRow =
+    sampleCandidates.find((r) => r._order === sampleOrder) ||
+    sampleCandidates[0] ||
+    enrichedRows[0] ||
+    null;
+  const sampleSource = sampleRow ? formatPostingSource(sampleRow) : null;
+  const sampleAudit = sampleRow
+    ? auditByDomain.get(normalizeDomainKey(sampleRow.domain)) || null
+    : null;
+  const sampleBodyText = sampleRow
+    ? sampleTouch === 'email1'
+      ? sampleRow._cleanE1
+      : sampleTouch === 'email2'
+        ? sampleRow._cleanE2
+        : sampleTouch === 'email3'
+          ? sampleRow._cleanE3
+          : sampleRow._cleanDm
+    : '';
 
   const { monthlyFee, annualFeeK } = getModeledPricing(planMode, monthlySpendK);
   const salRows = filteredRows.filter((r) => r._salaryDisclosed && r._salaryMid !== null);
@@ -98,10 +128,12 @@ export function OverviewTab({
             {groupRows.map((r) => {
               const barPct = Math.max(12, Math.round(((r._salaryMax || 0) / maxCap) * 100));
               const color = r._startFirst ? '#f95a37' : getTierColor(r._tierOrder);
+              const src = formatPostingSource(r);
               return (
                 <button
                   key={r._order}
                   type="button"
+                  title={`${r.company_name}: ${r.posted_salary} (${src.sourceLabel}, ${src.dateLabel}) · ${r._team} staff (YC/LinkedIn est. ${SHORTLIST_SNAPSHOT_DATE})`}
                   onClick={() => onOpenDrawer(r._order)}
                   className="pool-row"
                 >
@@ -118,8 +150,8 @@ export function OverviewTab({
                     >
                       {r.company_name}
                     </span>
-                    <span className="tabular" style={{ fontSize: 12, color: 'var(--text-muted)', flexShrink: 0 }}>
-                      {r._team}p
+                    <span className="tabular" style={{ fontSize: 11.5, color: 'var(--text-muted)', flexShrink: 0 }}>
+                      {r._team}p · {src.sourceLabel}
                     </span>
                   </span>
                   <span className="pool-track">
@@ -132,6 +164,10 @@ export function OverviewTab({
               );
             })}
           </div>
+
+          <div className="muted" style={{ borderTop: '1px solid var(--border-soft)', paddingTop: 10, fontSize: 11.5 }}>
+            Salaries: dated Ashby &amp; YC Jobs listings · Headcount: YC / LinkedIn est. ({SHORTLIST_SNAPSHOT_DATE})
+          </div>
         </section>
 
         <section className="bento-card span-7" style={{ padding: '18px 20px', gap: 12 }}>
@@ -139,18 +175,19 @@ export function OverviewTab({
             <div>
               <h2 className="card-title">Start Here Queue</h2>
               <div className="muted">
-                Top {startHereRows.length} · ≤60 staff · Paid ads &amp; lean growth · Posted salary
+                Top {startHereRows.length} · ≤60 staff (YC/LinkedIn est., {SHORTLIST_SNAPSHOT_DATE}) · Dated job-posting salaries
               </div>
             </div>
-            <button type="button" onClick={onGoToPipeline} className="pill-btn pill-btn-sm">
+            <Link href="/pipeline" className="pill-btn pill-btn-sm">
               Open Board →
-            </button>
+            </Link>
           </div>
 
           <div className="clean-list-2col">
             {startHereRows.map((r) => {
-              const domKey = r.domain.trim().toLowerCase().replace(/^www\./, '');
+              const domKey = normalizeDomainKey(r.domain);
               const hasAudit = auditByDomain.has(domKey);
+              const src = formatPostingSource(r);
               return (
                 <button
                   key={r._order}
@@ -179,6 +216,9 @@ export function OverviewTab({
                     <div className="tabular" style={{ fontSize: 12, fontWeight: 600 }}>
                       {r.posted_salary.replace('/yr', '')}
                     </div>
+                    <div className="tabular" style={{ fontSize: 11, color: src.verified ? 'var(--text-muted)' : 'var(--warning)' }}>
+                      {src.sourceLabel} · {src.dateLabel}
+                    </div>
                   </div>
                 </button>
               );
@@ -203,11 +243,12 @@ export function OverviewTab({
           <div className="dot-matrix">
             {enrichedRows.map((r) => {
               const dimmed = !filteredSet.has(r._order);
+              const src = formatPostingSource(r);
               return (
                 <button
                   key={r._order}
                   type="button"
-                  title={`#${r._order} ${r.company_name} (${r._team} ppl) · ${r.posted_salary}`}
+                  title={`#${r._order} ${r.company_name} (${r._team} ppl, YC/LinkedIn est. ${SHORTLIST_SNAPSHOT_DATE}) · ${r.posted_salary} (${src.sourceLabel}, ${src.dateLabel})`}
                   onClick={() => onOpenDrawer(r._order)}
                   className="cohort-dot"
                   style={{
@@ -219,25 +260,30 @@ export function OverviewTab({
             })}
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12, color: 'var(--text-muted)' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-p1)' }} />
-              Check First ({enrichedRows.filter((r) => r._tierOrder === 1).length})
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-p2)' }} />
-              Lean ≤60 ({enrichedRows.filter((r) => r._tierOrder === 2).length})
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-p3)' }} />
-              Mid-Size ({enrichedRows.filter((r) => r._tierOrder === 3).length})
-            </span>
-            {enrichedRows.some((r) => r._tierOrder === 4) ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12, color: 'var(--text-muted)' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-ex)' }} />
-                200+ ({enrichedRows.filter((r) => r._tierOrder === 4).length})
+                <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-p1)' }} />
+                Check First ({enrichedRows.filter((r) => r._tierOrder === 1).length})
               </span>
-            ) : null}
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-p2)' }} />
+                Lean ≤60 ({enrichedRows.filter((r) => r._tierOrder === 2).length})
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-p3)' }} />
+                Mid-Size ({enrichedRows.filter((r) => r._tierOrder === 3).length})
+              </span>
+              {enrichedRows.some((r) => r._tierOrder === 4) ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ width: 10, height: 10, borderRadius: 999, background: 'var(--c-ex)' }} />
+                  200+ ({enrichedRows.filter((r) => r._tierOrder === 4).length})
+                </span>
+              ) : null}
+            </div>
+            <div className="muted" style={{ fontSize: 11.5 }}>
+              Headcount &amp; hiring signals snapped {SHORTLIST_SNAPSHOT_DATE} (YC directory, Ashby, LinkedIn).
+            </div>
           </div>
         </section>
 
@@ -258,9 +304,9 @@ export function OverviewTab({
                 Avg role offset vs ${monthlyFee.toLocaleString()}/mo ({formatMoneyK(annualFeeK)}/yr)
               </div>
             </div>
-            <button type="button" onClick={onGoToAnalytics} className="pill-btn pill-btn-sm">
+            <Link href="/pricing" className="pill-btn pill-btn-sm">
               Details
-            </button>
+            </Link>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 12 }}>
@@ -312,6 +358,9 @@ export function OverviewTab({
                 ))}
               </div>
             </div>
+            <div className="muted" style={{ fontSize: 11.5 }}>
+              Benchmarked vs. dated Ashby &amp; YC salary bands (snapshot {SHORTLIST_SNAPSHOT_DATE}).
+            </div>
           </div>
         </section>
 
@@ -319,7 +368,7 @@ export function OverviewTab({
           <AdsideContourOverlay opacity={0.11} />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
             <div>
-              <div style={{ fontSize: 12, opacity: 0.78 }}>Job Links Spot-Checked</div>
+              <div style={{ fontSize: 12, opacity: 0.78 }}>Verified Job Links</div>
               <div className="hero-num tabular" style={{ marginTop: 4, fontSize: 40 }}>
                 {pct}%
               </div>
@@ -357,19 +406,162 @@ export function OverviewTab({
 
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <span className="tabular" style={{ fontSize: 12, opacity: 0.8 }}>
-              {checkedCount} of {activeList.length} active links verified
+              {checkedCount} of {activeList.length} active postings verified
             </span>
-            <button
-              type="button"
-              onClick={onGoToDrafts}
-              className="adside-arrow-cta"
-            >
+            <Link href="/drafts" className="adside-arrow-cta">
               <span>Review Drafts</span>
               <span className="adside-arrow-dot" aria-hidden="true">→</span>
-            </button>
+            </Link>
           </div>
         </section>
       </div>
+
+      {sampleRow ? (
+        <section className="bento-card" style={{ gap: 16 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+            <div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                <span className="adside-sticker adside-sticker-sky">SAMPLE OUTREACH PROOF</span>
+                <span className="muted">Live from Drafts Workbench · Click to swap top targets</span>
+              </div>
+              <h2 className="card-title" style={{ fontSize: 18, marginTop: 8 }}>
+                Outreach Draft Preview — {sampleRow.company_name} ({sampleRow.decision_maker_name})
+              </h2>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {sampleCandidates.map((c) => (
+                <button
+                  key={c._order}
+                  type="button"
+                  onClick={() => setSampleOrder(c._order)}
+                  className={`pill-btn pill-btn-sm ${sampleRow._order === c._order ? 'pill-btn-ink' : ''}`}
+                >
+                  #{c._order} {c.company_name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className="sub-box"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 10,
+              fontSize: 12,
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 14px' }}>
+              <span>
+                <strong>To:</strong> {sampleRow.decision_maker_name} ({sampleRow.decision_maker_role})
+              </span>
+              <span>
+                <strong>Team:</strong> {sampleRow._team} staff (YC/LinkedIn est., {SHORTLIST_SNAPSHOT_DATE})
+              </span>
+              <span>
+                <strong>Role &amp; Comp:</strong> {sampleRow.hiring_role_or_adside_use_case} ·{' '}
+                {sampleRow.posted_salary}
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+              <a
+                href={sampleRow.source_evidence_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontWeight: 600 }}
+              >
+                {sampleSource?.sourceLabel} ({sampleSource?.dateLabel}) ↗
+              </a>
+              {sampleAudit ? (
+                <Link
+                  href={`/audits/${encodeURIComponent(safeSlug(sampleRow.company_name))}`}
+                  style={{ fontWeight: 600 }}
+                >
+                  1-Page AI Audit ↗
+                </Link>
+              ) : null}
+              <Link
+                href={`/companies/${encodeURIComponent(safeSlug(sampleRow.company_name))}`}
+                style={{ fontWeight: 600 }}
+              >
+                Company Dossier ↗
+              </Link>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {SAMPLE_TOUCHES.map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSampleTouch(id)}
+                  className={`pill-btn pill-btn-sm ${sampleTouch === id ? 'pill-btn-ink' : ''}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => onCopyText(sampleBodyText, `Copied ${sampleRow.company_name} draft`)}
+                className="pill-btn pill-btn-sm"
+              >
+                Copy Draft
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenDrawer(sampleRow._order)}
+                className="pill-btn pill-btn-sm"
+              >
+                Inspect Dossier
+              </button>
+              <Link
+                href={`/drafts?order=${sampleRow._order}&touch=${sampleTouch}`}
+                className="pill-btn pill-btn-sm pill-btn-ink"
+              >
+                Review All {activeList.length} Drafts →
+              </Link>
+            </div>
+          </div>
+
+          {sampleTouch !== 'dm' ? (
+            <div
+              className="sub-box"
+              style={{
+                padding: '10px 14px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 8,
+                fontSize: 12,
+              }}
+            >
+              <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                <span style={{ color: 'var(--text-muted)', marginRight: 6 }}>Subject:</span>
+                <strong>{sampleRow._cleanSubject}</strong>
+              </div>
+              <button
+                type="button"
+                onClick={() => onCopyText(sampleRow._cleanSubject, 'Subject copied')}
+                className="pill-btn pill-btn-sm"
+                style={{ flexShrink: 0 }}
+              >
+                Copy Subject
+              </button>
+            </div>
+          ) : null}
+
+          <div className="copy-box">{sampleBodyText}</div>
+        </section>
+      ) : null}
     </main>
   );
 }

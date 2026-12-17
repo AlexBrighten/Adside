@@ -5,7 +5,7 @@ Full Next.js (App Router + TypeScript + Tailwind CSS) port of the **Adside Prosp
 ## What Was Ported
 
 1. **Interactive Prospect Dashboard (`/`)**
-   - **Overview**: Disclosed Compensation Pool (`Check First` vs `Lean ≤60`), Start Here Queue, 30-Company Cohort Map, Pricing Sensitivity quick calculator, and Job Links Spot-Checked progress.
+   - **Overview**: Disclosed Compensation Pool (`Check First` vs `Lean ≤60`), Start Here Queue, Cohort Map, Pricing Sensitivity quick calculator, Verified Job Links progress, and Homepage Sample Outreach Proof.
    - **Pipeline**: Search, multi-criteria Filter Popover, Sort modes, Kanban Board & 5-column Table view, inline link verification, and review status persistence (`localStorage`).
    - **Drafts**: Split queue & multi-touch outreach workbench (`Email 1`, `Email 2`, `Email 3`, `LinkedIn / X DM`), subject/body copy, profile & job URL audit badges, and notes persistence.
    - **Pricing & Signals**: Interactive 10%-of-spend & AI Agency pricing modeler, Role Scope Covered spotlight (`25%`–`100%`), interactive SVG scatter plot (`Posted Max Salary vs. Team Size`) with hover/focus tooltips, clickable Tech Stack bars, and modeled salary offset bars.

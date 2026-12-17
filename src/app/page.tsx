@@ -1,18 +1,27 @@
 import { Suspense } from 'react';
-import { connection } from 'next/server';
-import { AdsideDashboard } from '@/components/AdsideDashboard';
-import { readAuditCatalog, readShortlistData } from '@/lib/audits-store';
+import { DashboardPage } from '@/components/DashboardPage';
+import type { TabId } from '@/types/adside';
 
-async function DashboardLoader() {
-  await connection();
-  const [shortlist, audits] = await Promise.all([
-    readShortlistData(),
-    readAuditCatalog(),
-  ]);
-  return <AdsideDashboard initialShortlist={shortlist} initialAudits={audits} />;
+const VALID_TABS = new Set<TabId>(['overview', 'pipeline', 'drafts', 'analytics', 'audits']);
+
+async function HomeRouteContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const sp = await searchParams;
+  const tabRaw = Array.isArray(sp.tab) ? sp.tab[0] : sp.tab;
+  const initialTab =
+    tabRaw && VALID_TABS.has(tabRaw as TabId) ? (tabRaw as TabId) : 'overview';
+
+  return <DashboardPage initialTab={initialTab} />;
 }
 
-export default function HomePage() {
+export default function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   return (
     <Suspense
       fallback={
@@ -24,7 +33,7 @@ export default function HomePage() {
         </div>
       }
     >
-      <DashboardLoader />
+      <HomeRouteContent searchParams={searchParams} />
     </Suspense>
   );
 }
