@@ -1,0 +1,140 @@
+{
+  "snapshot_date": "2026-12-16",
+  "source": "Verified live sessions via Google Ads Transparency Center (adstransparency.google.com) & Adyntel exact-domain lookups",
+  "domains": {
+    "mastra.ai": {
+      "company_name": "Mastra",
+      "portfolio_track": "Batch Ventures CTO Fund",
+      "category": "TypeScript AI Agent Framework (B2D / Enterprise)",
+      "linkedin": {
+        "page_id": "104974021",
+        "search_terms": ["Mastra"],
+        "keywords": ["mastra", "agent harness", "typescript"],
+        "verified_total_ads": 7
+      },
+      "google": {
+        "status": "active",
+        "count": 14,
+        "advertisers": {"Kepler Software, Inc": 14},
+        "formats": {"IMAGE": 8, "TEXT": 5, "VIDEO": 1},
+        "first_shown": "2026-09-23",
+        "last_shown": "2026-12-16",
+        "transparency_url": "https://adstransparency.google.com/?region=anywhere&domain=mastra.ai"
+      },
+      "meta": {
+        "status": "none_active",
+        "count": 0,
+        "page_name": null,
+        "note": "0 active Meta/Instagram ads returned for mastra.ai"
+      }
+    },
+    "conductor.build": {
+      "company_name": "Conductor",
+      "portfolio_track": "Batch Ventures YC Fund",
+      "category": "Cloud Coding Agent Orchestration",
+      "linkedin": {
+        "page_id": null,
+        "search_terms": ["Conductor"],
+        "keywords": ["conductor.build", "coding agents", "conductor cloud"],
+        "verified_total_ads": 0,
+        "exact_domain_ads": 0
+      },
+      "google": {
+        "status": "none",
+        "count": 0,
+        "advertisers": {},
+        "formats": {},
+        "transparency_url": "https://adstransparency.google.com/?region=anywhere&domain=conductor.build"
+      },
+      "meta": {
+        "status": "none_active",
+        "count": 0,
+        "page_name": null,
+        "note": "0 active Meta/Instagram ads returned for conductor.build"
+      }
+    },
+    "blaxel.ai": {
+      "company_name": "Blaxel",
+      "portfolio_track": "Batch Ventures YC Fund (Acquired by Baseten, Sept 2026)",
+      "category": "Agent Sandbox & Compute Infrastructure",
+      "linkedin": {
+        "page_id": "105644257",
+        "search_terms": ["Blaxel"],
+        "keywords": ["blaxel", "autonomous agents", "sandbox"],
+        "verified_live_30d_ads": 0,
+        "verified_12m_ads": 170
+      },
+      "google": {
+        "status": "paused_recent",
+        "count": 20,
+        "advertisers": {"Beamlit, Inc": 20},
+        "formats": {"TEXT": 20},
+        "first_shown": "2026-01-31",
+        "last_shown": "2026-11-23",
+        "note": "All 20 historical Google ads remain under prior entity Beamlit, Inc; last shown Nov 23, 2026",
+        "transparency_url": "https://adstransparency.google.com/?region=anywhere&domain=blaxel.ai"
+      },
+      "meta": {
+        "status": "none_active",
+        "count": 0,
+        "page_name": null,
+        "note": "0 active Meta/Instagram ads returned for blaxel.ai"
+      }
+    },
+    "didit.me": {
+      "company_name": "Didit",
+      "portfolio_track": "Batch Ventures YC Fund (YC W26)",
+      "category": "Identity Verification & Fraud API",
+      "linkedin": {
+        "page_id": "91001155",
+        "search_terms": ["Didit"],
+        "keywords": ["didit", "kyc", "age assurance", "selfie"],
+        "verified_total_ads": 162
+      },
+      "google": {
+        "status": "active",
+        "count": 20,
+        "advertisers": {"Didit Identity, Inc": 19, "TSUNAMI INNOVATION LIMITED": 1},
+        "formats": {"TEXT": 20},
+        "first_shown": "2026-05-24",
+        "last_shown": "2026-12-16",
+        "transparency_url": "https://adstransparency.google.com/?region=anywhere&domain=didit.me"
+      },
+      "meta": {
+        "status": "none_active",
+        "count": 0,
+        "page_name": null,
+        "note": "0 active Meta/Instagram ads returned for didit.me"
+      }
+    },
+    "harperinsure.com": {
+      "company_name": "Harper",
+      "portfolio_track": "Batch Ventures YC Fund (YC W25 · Adside Shortlist #1)",
+      "category": "AI-Native Commercial Insurance Brokerage",
+      "hiring_signal": "Performance Marketing & Paid Acquisition Lead ($160K-$200K/yr, Ashby)",
+      "linkedin": {
+        "page_id": "103465716",
+        "search_terms": ["Harper"],
+        "keywords": ["harperinsure", "commercial insurance", "business insurance"],
+        "verified_total_ads": 0,
+        "exact_domain_ads": 0
+      },
+      "google": {
+        "status": "paused_recent",
+        "count": 20,
+        "advertisers": {"Tatch Corporation": 20},
+        "formats": {"TEXT": 20},
+        "first_shown": "2025-07-20",
+        "last_shown": "2026-11-10",
+        "note": "20 historical TEXT ads ran under Tatch Corporation; last shown Nov 10, 2026",
+        "transparency_url": "https://adstransparency.google.com/?region=anywhere&domain=harperinsure.com"
+      },
+      "meta": {
+        "status": "none_active",
+        "count": 0,
+        "page_id": "769324699592595",
+        "note": "0 Meta/Instagram ads (active_status=all) despite Meta Pixel wired in GTM-5S9FQX8G"
+      }
+    }
+  }
+}
