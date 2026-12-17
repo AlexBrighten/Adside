@@ -67,7 +67,6 @@ export function AdsideDashboard({
 
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [activePreset, setActivePreset] = useState<PresetId>('shortlist');
-  const [overviewGroup, setOverviewGroup] = useState<'p1' | 'lean'>('p1');
   const [pipelineView, setPipelineView] = useState<PipelineView>('board');
 
   const [search, setSearch] = useState('');
@@ -352,14 +351,12 @@ export function AdsideDashboard({
         <OverviewTab
           enrichedRows={enrichedRows}
           filteredRows={filteredRows}
-          overviewGroup={overviewGroup}
           planMode={planMode}
           monthlySpendK={monthlySpendK}
           offsetPct={offsetPct}
           statusMap={statusMap}
           linkCheckedMap={linkCheckedMap}
           auditByDomain={auditByDomain}
-          onChangeOverviewGroup={setOverviewGroup}
           onChangePlanMode={setPlanMode}
           onChangeMonthlySpendK={setMonthlySpendK}
           onChangeOffsetPct={setOffsetPct}

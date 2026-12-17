@@ -14,14 +14,12 @@ import {
 interface OverviewTabProps {
   enrichedRows: EnrichedProspect[];
   filteredRows: EnrichedProspect[];
-  overviewGroup: 'p1' | 'lean';
   planMode: PlanMode;
   monthlySpendK: number;
   offsetPct: number;
   statusMap: Record<string, string>;
   linkCheckedMap: Record<string, boolean>;
   auditByDomain: Map<string, CompanyAuditReport>;
-  onChangeOverviewGroup: (group: 'p1' | 'lean') => void;
   onChangePlanMode: (mode: PlanMode) => void;
   onChangeMonthlySpendK: (val: number) => void;
   onChangeOffsetPct: (pct: number) => void;
@@ -34,14 +32,12 @@ interface OverviewTabProps {
 export function OverviewTab({
   enrichedRows,
   filteredRows,
-  overviewGroup,
   planMode,
   monthlySpendK,
   offsetPct,
   statusMap,
   linkCheckedMap,
   auditByDomain,
-  onChangeOverviewGroup,
   onChangePlanMode,
   onChangeMonthlySpendK,
   onChangeOffsetPct,
@@ -50,20 +46,17 @@ export function OverviewTab({
   onGoToAnalytics,
   onGoToDrafts,
 }: OverviewTabProps) {
-  const groupRows =
-    overviewGroup === 'p1'
-      ? enrichedRows.filter((r) => r._tierOrder === 1)
-      : enrichedRows.filter((r) => r._team <= 60 && r._salaryDisclosed).slice(0, 8);
+  const p1Rows = enrichedRows.filter((r) => r._tierOrder === 1);
+  const groupRows = p1Rows.slice(0, 6);
 
   const salMinSum = groupRows.reduce((s, r) => s + (r._salaryMin || 0), 0);
   const salMaxSum = groupRows.reduce((s, r) => s + (r._salaryMax || 0), 0);
   const maxCap = Math.max(250, ...groupRows.map((r) => r._salaryMax || 0));
 
-  const p1Rows = enrichedRows.filter((r) => r._tierOrder === 1);
   const startHereRows = [
     ...p1Rows,
-    ...enrichedRows.filter((r) => r._tierOrder === 2).slice(0, 2),
-  ];
+    ...enrichedRows.filter((r) => r._tierOrder === 2),
+  ].slice(0, 8);
   const filteredSet = new Set(filteredRows.map((f) => f._order));
 
   const { monthlyFee, annualFeeK } = getModeledPricing(planMode, monthlySpendK);
@@ -82,35 +75,18 @@ export function OverviewTab({
     <main style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div className="grid-12">
         <section className="bento-card span-5" style={{ padding: '18px 20px', gap: 12 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-            <div>
-              <div className="muted">Disclosed Compensation Pool</div>
-              <div className="tabular" style={{ fontSize: 26, fontWeight: 650, letterSpacing: '-0.02em', marginTop: 2 }}>
-                {groupRows.length ? `${formatMoneyK(salMinSum)}–${formatMoneyK(salMaxSum)}` : '—'}
-              </div>
-              <div className="muted tabular" style={{ marginTop: 2 }}>
-                {groupRows.length} roles · Avg{' '}
-                {formatMoneyK(salMinSum / Math.max(1, groupRows.length))}–
-                {formatMoneyK(salMaxSum / Math.max(1, groupRows.length))}/yr
-              </div>
+          <div>
+            <div className="muted">Disclosed Compensation Pool</div>
+            <div className="tabular" style={{ fontSize: 26, fontWeight: 650, letterSpacing: '-0.02em', marginTop: 2 }}>
+              {groupRows.length ? `${formatMoneyK(salMinSum)}–${formatMoneyK(salMaxSum)}` : '—'}
             </div>
-            <div className="seg-toggle">
-              <button
-                type="button"
-                onClick={() => onChangeOverviewGroup('p1')}
-                className={`seg-btn ${overviewGroup === 'p1' ? 'active' : ''}`}
-                style={{ padding: '4px 10px' }}
-              >
-                Check First ({p1Rows.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeOverviewGroup('lean')}
-                className={`seg-btn ${overviewGroup === 'lean' ? 'active' : ''}`}
-                style={{ padding: '4px 10px' }}
-              >
-                Lean ≤60
-              </button>
+            <div className="muted tabular" style={{ marginTop: 2 }}>
+              {p1Rows.length > groupRows.length
+                ? `Top ${groupRows.length} of ${p1Rows.length} roles`
+                : `${groupRows.length} roles`}{' '}
+              · Avg{' '}
+              {formatMoneyK(salMinSum / Math.max(1, groupRows.length))}–
+              {formatMoneyK(salMaxSum / Math.max(1, groupRows.length))}/yr
             </div>
           </div>
 
@@ -158,7 +134,9 @@ export function OverviewTab({
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <div>
               <h2 className="card-title">Start Here Queue</h2>
-              <div className="muted">≤60 staff · Paid ads &amp; lean growth · Posted salary</div>
+              <div className="muted">
+                Top {startHereRows.length} · ≤60 staff · Paid ads &amp; lean growth · Posted salary
+              </div>
             </div>
             <button type="button" onClick={onGoToPipeline} className="pill-btn pill-btn-sm">
               Open Board →
