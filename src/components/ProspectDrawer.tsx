@@ -17,6 +17,7 @@ import {
   getModeledPricing,
   getRowStatus,
   getStatusClass,
+  isRowLinkChecked,
 } from '@/lib/shortlist';
 
 interface ProspectDrawerProps {
@@ -78,7 +79,7 @@ export function ProspectDrawer({
   if (!row) return null;
 
   const status = getRowStatus(row, statusMap);
-  const checked = Boolean(linkCheckedMap[String(row._origRank)]);
+  const checked = isRowLinkChecked(row, linkCheckedMap);
   const delta = getModeledDeltaK(row, planMode, monthlySpendK, offsetPct);
   const { annualFeeK } = getModeledPricing(planMode, monthlySpendK);
   const subjectText = row._cleanSubject;

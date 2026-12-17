@@ -2,17 +2,19 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { copyToClipboard } from '@/lib/clipboard';
+import { ALEX_CALL_MAILTO, ALEX_EMAIL } from '@/lib/contact';
 import { AdsideContourOverlay, AdsideSquircle } from './AdsideMark';
 import { usePitchModal } from './PitchModalProvider';
 
 const QUICK_REPLY_TEXT =
-  "Hey Alex — saw the unprompted Adside site you built. Let's do a 15-min call to talk about the 90-day Growth Intern role.";
+  "Hey Alex — saw the unprompted Adside site you built. Let's do a 15-min call to talk about the 90-day remote Growth Intern role.";
 
 const GOOFY_CHIPS = [
+  'Remote from India (US-hours friendly)',
   'Unprompted builds: dangerously many',
   'PDF resumes sent here: 0',
   'Hunger level: 110%',
-  'Goal: 15m call -> 90d Growth Intern',
+  'Goal: 15m call -> 90d Remote Intern',
 ];
 
 export function IntroPitchModal() {
@@ -71,7 +73,7 @@ export function IntroPitchModal() {
             <span className="adside-sticker adside-sticker-sky">
               UNPROMPTED BUILD ALERT
             </span>
-            <span className="muted tabular">Alex Job Brighten · CS &rsquo;26</span>
+            <span className="muted tabular">Alex Job Brighten · CS &rsquo;26 · India (Remote)</span>
           </div>
           <button
             type="button"
@@ -129,13 +131,13 @@ export function IntroPitchModal() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span className="adside-sticker adside-sticker-pink">02</span>
                   <strong style={{ fontSize: 14, color: '#ffffff' }}>
-                    90-Day Growth Intern Role
+                    90-Day Remote Growth Intern Role
                   </strong>
                 </div>
                 <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'rgba(255, 213, 243, 0.9)' }}>
-                  Turn me loose for 90 days. I&rsquo;ll ship outbound tooling, competitive ad
-                  intel, and weird growth experiments faster than a normal applicant can say
-                  &ldquo;synergy.&rdquo;
+                  Turn me loose remotely from India for 90 days (zero visa drama, happy to overlap
+                  US hours). I&rsquo;ll ship outbound tooling, competitive ad intel, and weird
+                  growth experiments faster than a normal applicant can say &ldquo;synergy.&rdquo;
                 </p>
               </div>
             </div>
@@ -149,12 +151,13 @@ export function IntroPitchModal() {
               <span className="scope-badge">Serial Unprompted Site Builder</span>
             </div>
             <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--text)' }}>
-              I&rsquo;m <strong>Alex Job Brighten</strong> (CS &rsquo;26). My primary character flaw
-              is spotting a fast-moving startup, locking in for 48 hours, and shipping an
-              entire custom site for them before they even know I exist. I am{' '}
-              <strong>dangerously hungry for opportunities</strong>, allergic to waiting around for
-              &ldquo;entry-level&rdquo; job portals, and basically operate like a caffeinated golden
-              retriever with Next.js, TypeScript, and a terrifying urge to prove ROI.
+              I&rsquo;m <strong>Alex Job Brighten</strong> (CS &rsquo;26), shipping remotely out
+              of India. My primary character flaw is spotting a fast-moving startup, locking in for
+              48 hours, and shipping an entire custom site for them before they even know I exist.
+              I am <strong>dangerously hungry for opportunities</strong>, allergic to waiting around
+              for &ldquo;entry-level&rdquo; job portals, and basically operate like a caffeinated
+              golden retriever with Next.js, TypeScript, and a terrifying urge to prove ROI (yes,
+              happily overlapping your timezone).
             </p>
             <div className="pitch-chips">
               {GOOFY_CHIPS.map((chip) => (
@@ -168,13 +171,20 @@ export function IntroPitchModal() {
 
           <div className="pitch-modal-foot">
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <a
+                href={ALEX_CALL_MAILTO}
+                className="pitch-modal-cta"
+              >
+                <span>Mail me for a 15-min call</span>
+                <span className="pitch-modal-cta-dot" aria-hidden="true">→</span>
+              </a>
+
               <button
                 type="button"
                 onClick={closeModal}
-                className="pitch-modal-cta"
+                className="pill-btn pill-btn-ink"
               >
-                <span>Alright, let me inspect the site</span>
-                <span className="pitch-modal-cta-dot" aria-hidden="true">→</span>
+                Inspect the site →
               </button>
 
               <button
@@ -194,6 +204,9 @@ export function IntroPitchModal() {
             </div>
 
             <div className="adside-footer-links" style={{ fontSize: 12 }}>
+              <a href={ALEX_CALL_MAILTO}>
+                {ALEX_EMAIL} ↗
+              </a>
               <a href="https://alexjobbrighten.vercel.app/" target="_blank" rel="noopener noreferrer">
                 More unprompted builds ↗
               </a>

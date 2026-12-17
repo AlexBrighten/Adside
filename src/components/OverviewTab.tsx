@@ -9,6 +9,7 @@ import {
   getModeledPricing,
   getRowStatus,
   getTierColor,
+  isRowLinkChecked,
 } from '@/lib/shortlist';
 
 interface OverviewTabProps {
@@ -67,7 +68,10 @@ export function OverviewTab({
   const avgDelta = salRows.length ? avgMid * (offsetPct / 100) - annualFeeK : 0;
 
   const activeList = enrichedRows.filter((r) => r._team < 200);
-  const checkedCount = activeList.filter((r) => Boolean(linkCheckedMap[String(r._origRank)])).length;
+  const checkedCount = activeList.filter((r) => isRowLinkChecked(r, linkCheckedMap)).length;
+  const readyCount = activeList.filter(
+    (r) => isRowLinkChecked(r, linkCheckedMap) && Boolean(r.decision_maker_profile_url?.trim())
+  ).length;
   const approvedCount = activeList.filter((r) => getRowStatus(r, statusMap) === 'Approved by Adside').length;
   const pct = activeList.length ? Math.round((checkedCount / activeList.length) * 100) : 0;
 
@@ -329,23 +333,26 @@ export function OverviewTab({
                 border: '1px solid rgba(255,255,255,0.28)',
               }}
             >
-              {approvedCount} approved
+              {approvedCount > 0 ? `${approvedCount} approved` : `${readyCount} outreach-ready`}
             </span>
           </div>
 
           <div className="tick-strip">
-            {activeList.map((r) => (
-              <div
-                key={r._order}
-                title={r.company_name}
-                className="tick"
-                style={{
-                  background: linkCheckedMap[String(r._origRank)]
-                    ? 'var(--success)'
-                    : 'rgba(255,255,255,0.22)',
-                }}
-              />
-            ))}
+            {activeList.map((r) => {
+              const isChecked = isRowLinkChecked(r, linkCheckedMap);
+              return (
+                <div
+                  key={r._order}
+                  title={`${r.company_name} · ${isChecked ? 'Link verified' : 'Needs link check'}`}
+                  className="tick"
+                  style={{
+                    background: isChecked
+                      ? 'var(--success)'
+                      : 'rgba(255,255,255,0.22)',
+                  }}
+                />
+              );
+            })}
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>

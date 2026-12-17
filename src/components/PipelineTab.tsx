@@ -12,6 +12,7 @@ import {
   getRowStatus,
   getStatusClass,
   getTierColor,
+  isRowLinkChecked,
   normalizeDomainKey,
 } from '@/lib/shortlist';
 
@@ -292,7 +293,7 @@ export function PipelineTab({
                   {items.length > 0 ? (
                     items.map((r) => {
                       const status = getRowStatus(r, statusMap);
-                      const checked = Boolean(linkCheckedMap[String(r._origRank)]);
+                      const checked = isRowLinkChecked(r, linkCheckedMap);
                       const hasAudit = auditByDomain.has(normalizeDomainKey(r.domain));
                       const shortSalary = r._salaryDisclosed
                         ? r.posted_salary.replace('/yr', '')
@@ -448,7 +449,7 @@ export function PipelineTab({
                 <tbody>
                   {filteredRows.map((r) => {
                     const status = getRowStatus(r, statusMap);
-                    const checked = Boolean(linkCheckedMap[String(r._origRank)]);
+                    const checked = isRowLinkChecked(r, linkCheckedMap);
                     const hasAudit = auditByDomain.has(normalizeDomainKey(r.domain));
                     return (
                       <tr key={r._order} onClick={() => onOpenDrawer(r._order)}>

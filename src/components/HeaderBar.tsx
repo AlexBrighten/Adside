@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { PresetId, TabId } from '@/types/adside';
+import { ALEX_CALL_MAILTO } from '@/lib/contact';
 import { AdsideSquircle } from './AdsideMark';
 import { PitchModalTrigger } from './PitchModalTrigger';
 
@@ -107,6 +108,13 @@ export function HeaderBar({
                 by Alex Job Brighten ↗
               </a>
               <PitchModalTrigger variant="header" />
+              <a
+                href={ALEX_CALL_MAILTO}
+                className="adside-site-pill"
+                title="Email Alex to schedule a 15-min call"
+              >
+                Mail me (15m call) ↗
+              </a>
             </div>
           </div>
         </div>

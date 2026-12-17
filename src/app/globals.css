@@ -1448,11 +1448,13 @@ html[data-theme="dark"] .adside-sel {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
   transition: transform 0.14s, background 0.14s, box-shadow 0.14s;
   box-shadow: 0 4px 14px rgba(1, 68, 245, 0.25);
 }
 
 .pitch-modal-cta:hover {
+  text-decoration: none;
   background: var(--blue-1-hover);
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(1, 68, 245, 0.34);

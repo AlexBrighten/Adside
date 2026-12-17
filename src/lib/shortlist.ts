@@ -248,11 +248,28 @@ export function getModeledDeltaK(
   return row._salaryMid * (offsetPct / 100) - annualFeeK;
 }
 
+export function isRowLinkChecked(
+  row: EnrichedProspect,
+  linkCheckedMap: Record<string, boolean>
+): boolean {
+  const key = String(row._origRank);
+  if (Object.prototype.hasOwnProperty.call(linkCheckedMap, key)) {
+    return Boolean(linkCheckedMap[key]);
+  }
+  return /^verified\b/i.test((row.evidence_link_audit || '').trim());
+}
+
 export function getRowStatus(
   row: EnrichedProspect,
   statusMap: Record<string, string>
 ): string {
-  return statusMap[String(row._origRank)] || (row._team >= 200 ? 'Exclude' : 'Draft (Cleaned)');
+  const override = statusMap[String(row._origRank)];
+  if (override) return override;
+  if (row._team >= 200) return 'Exclude';
+  if (/^verified\b/i.test((row.evidence_link_audit || '').trim())) {
+    return 'Link Spot-Checked';
+  }
+  return 'Draft (Cleaned)';
 }
 
 export function getTierColor(tierOrder: number): string {
@@ -411,7 +428,7 @@ export function buildShortlistCsv(
       r.decision_maker_profile_url,
       r.detected_tech_stack,
       r.source_evidence_url,
-      linkCheckedMap[String(r._origRank)] ? 'Spot-Checked' : 'Unverified',
+      isRowLinkChecked(r, linkCheckedMap) ? 'Spot-Checked' : 'Unverified',
       getRowStatus(r, statusMap),
       r._cleanSubject,
       r._cleanE1,

@@ -17,6 +17,7 @@ import {
   buildAuditLookup,
   enrichRow,
   filterAndSortRows,
+  isRowLinkChecked,
   normalizeDomainKey,
   parseCSV,
 } from '@/lib/shortlist';
@@ -205,7 +206,9 @@ export function AdsideDashboard({
 
   const handleToggleLinkChecked = (origRank: number) => {
     const key = String(origRank);
-    setLinkCheckedMap({ ...linkCheckedMap, [key]: !linkCheckedMap[key] });
+    const row = enrichedRows.find((r) => r._origRank === origRank);
+    const current = row ? isRowLinkChecked(row, linkCheckedMap) : Boolean(linkCheckedMap[key]);
+    setLinkCheckedMap({ ...linkCheckedMap, [key]: !current });
   };
 
   const handleCopyText = async (text: string, label: string) => {

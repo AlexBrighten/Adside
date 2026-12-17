@@ -8,6 +8,7 @@ import {
   REVIEW_STATUS_OPTIONS,
   getRowStatus,
   getStatusClass,
+  isRowLinkChecked,
 } from '@/lib/shortlist';
 
 interface DraftsTabProps {
@@ -62,6 +63,8 @@ export function DraftsTab({
     enrichedRows.find((r) => r._order === workbenchOrder) ||
     queue[0] ||
     null;
+
+  const selectedChecked = selected ? isRowLinkChecked(selected, linkCheckedMap) : false;
 
   const currentIdx = selected ? queue.findIndex((item) => item._order === selected._order) : -1;
   const nextRow = currentIdx >= 0 && currentIdx + 1 < queue.length ? queue[currentIdx + 1] : null;
@@ -220,11 +223,11 @@ export function DraftsTab({
                     onClick={() => onToggleLinkChecked(selected._origRank)}
                     className="pill-btn pill-btn-sm"
                     style={{
-                      borderColor: linkCheckedMap[String(selected._origRank)] ? 'var(--success)' : 'var(--warning)',
-                      color: linkCheckedMap[String(selected._origRank)] ? 'var(--success)' : 'var(--warning)',
+                      borderColor: selectedChecked ? 'var(--success)' : 'var(--warning)',
+                      color: selectedChecked ? 'var(--success)' : 'var(--warning)',
                     }}
                   >
-                    {linkCheckedMap[String(selected._origRank)] ? '✓ Link Checked' : 'Mark Link Checked'}
+                    {selectedChecked ? '✓ Link Checked' : 'Mark Link Checked'}
                   </button>
                   {selected.decision_maker_profile_url ? (
                     <a

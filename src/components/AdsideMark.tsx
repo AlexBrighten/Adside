@@ -1,4 +1,5 @@
 import React from 'react';
+import { ALEX_CALL_MAILTO } from '@/lib/contact';
 import { PitchModalTrigger } from './PitchModalTrigger';
 
 const ADSIDE_FLAG_PATH =
@@ -126,6 +127,9 @@ export function AdsideBrandFooter() {
           </span>
         </div>
         <div className="adside-footer-links">
+          <a href={ALEX_CALL_MAILTO} className="pill-btn pill-btn-sm pill-btn-ink">
+            Mail me (15m call) ↗
+          </a>
           <PitchModalTrigger variant="footer" />
           <a href="https://alexjobbrighten.vercel.app/" target="_blank" rel="noopener noreferrer">
             alexjobbrighten.vercel.app ↗
